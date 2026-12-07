@@ -1,0 +1,31 @@
+---
+description: Manter o README e os documentos técnicos alinhados ao projeto
+alwaysApply: true
+---
+
+# README
+
+`README.md` é a documentação do projeto e carrega as arquiteturas: as camadas do sistema, o fluxo de requisição e a arquitetura do frontend. Atualize no mesmo conjunto de mudanças sempre que a alteração deixar o arquivo incorreto ou incompleto.
+
+Atualize quando mudar:
+
+- comandos, scripts ou dependências
+- camadas, fluxo entre elas ou qualquer arquitetura descrita em `docs/`
+- rotas, arquitetura de pastas ou responsabilidade de um módulo
+- formato do catálogo, chaves do `localStorage` ou contrato de `features/catalog/queries.js` e `useStore()`
+- tokens de marca, variantes do logotipo ou padrões de interface
+- o que entra ou sai do escopo (backend, pagamento, autenticação)
+
+Não reescreva o README por ajuste de texto, espaçamento ou estilo que não mude comportamento nem arquitetura.
+
+Mantenha o documento em português, fiel ao código atual, sem descrever trabalho futuro como se já existisse.
+
+# Documentos técnicos
+
+`docs/` contém documentos de engenharia: `arquitetura.md`, `modelo-de-dados.md`, `api.md` e `execucao.md`.
+
+Escreva neles em tom técnico e afirmativo: estrutura, contrato, esquema, regra verificável e critério de aceite. Não registre decisão comercial, comparação de fornecedor, recomendação, alternativa em aberto, pendência de marca nem texto de política. Quando o sistema depender de um fornecedor, descreva o requisito e o ponto de configuração, não a escolha.
+
+No mesmo conjunto de mudanças, atualize o documento afetado quando a arquitetura, o esquema, um contrato de API ou o estado de uma etapa mudar. Não marque etapa como concluída antes do critério de aceite dela.
+
+Depois de alterar qualquer documento, regenere os PDFs e DOCX com `python docs/build_docs.py` e, quando o conteúdo por camada mudar, as quatro edições de `~/Downloads/dl` com `python docs/build_edicoes.py`. Não crie Markdown em `~/Downloads/dl`.

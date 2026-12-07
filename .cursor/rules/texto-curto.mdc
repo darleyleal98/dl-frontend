@@ -1,0 +1,18 @@
+---
+alwaysApply: true
+---
+
+# Texto de interface
+
+Escreva curto. Em qualquer texto de tela, o limite é:
+
+- título e rótulo: uma linha, sem subtítulo explicativo
+- linha de apoio de categoria ou seção: duas frases curtas
+- `short` de peça: uma frase
+- descrição de peça: duas ou três frases, cada uma com uma informação
+
+Não enumere material, corte, acabamento e intenção na mesma frase. Escolha o que a pessoa precisa ali e deixe o resto para `specs`, para a descrição da peça ou de fora.
+
+Não repita na linha de apoio o que o título, o rótulo ou o menu já dizem.
+
+Português, frase afirmativa, sem exclamação, sem superlativo, sem emoji. Unidade com espaço antes.

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ProductCard } from "@/components/ProductCard";
-import { getCategories, getFeatured } from "@/lib/catalog";
+import { ProductCard } from "@/features/catalog/components/ProductCard";
+import { HeroCarousel } from "@/features/home/components/HeroCarousel";
+import { getCategories, getFeatured } from "@/features/catalog/queries";
 
 const pillars = [
   { title: "Detalhe", text: "O acabamento é a mensagem." },
@@ -16,7 +17,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero wrap">
-        <img src="/images/hero-casa.jpg" alt="Vela em vidro sobre linho, com luz natural" />
+        <HeroCarousel />
         <div className="hero-copy">
           <h1>
             Poucas coisas.
@@ -25,9 +26,9 @@ export default function HomePage() {
           </h1>
           <span className="filete" />
           <p className="lede">
-            Uma casa pequena. Velas, objetos e vestir masculino, pelo mesmo critério.
+            Uma casa pequena. Velas, fragrâncias, decoração e vestir masculino.
           </p>
-          <Link className="btn" href="/casa">
+          <Link className="btn" href="/house">
             Ver a casa
           </Link>
         </div>
@@ -39,9 +40,9 @@ export default function HomePage() {
         </header>
         <div className="category-grid">
           {categories.map((category) => (
-            <Link className="category-card" key={category.slug} href={`/categoria/${category.slug}`}>
+            <Link className="category-card" key={category.slug} href={`/category/${category.slug}`}>
               <img src={category.image} alt={category.imageAlt} />
-              <p className="kicker">Linha {category.lineLabel}</p>
+              <p className="kicker">{category.eyebrow}</p>
               <h3>{category.nav}</h3>
             </Link>
           ))}
@@ -67,7 +68,7 @@ export default function HomePage() {
             <p className="kicker">Linha vestuário</p>
             <h2>Punho, gola, costura.</h2>
             <p className="lede">Mais detalhe que pose. O caimento fica à vista.</p>
-            <Link className="text-link" href="/categoria/vestuario">
+            <Link className="text-link" href="/category/vestuario">
               Ver as peças
             </Link>
           </div>
@@ -80,9 +81,9 @@ export default function HomePage() {
           <div className="hero-copy">
             <p className="kicker">Para o fim do dia</p>
             <h2>Uma vela para o fim do dia.</h2>
-            <p className="lede">A casa começa pelas velas e segue, sem mudar de voz, para os objetos.</p>
-            <Link className="text-link" href="/categoria/casa-fragrancias">
-              Ver fragrâncias
+            <p className="lede">A casa começa pelas velas e segue na mesma voz.</p>
+            <Link className="text-link" href="/category/casa-velas">
+              Ver as velas
             </Link>
           </div>
         </div>

@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { IconMenu } from "@/features/shell/components/Icons";
+
+export const sortOptions = [
+  { value: "destaque", label: "Destaque" },
+  { value: "mais-vendidos", label: "Mais vendidos" },
+  { value: "menor-preco", label: "Menor preço" },
+  { value: "maior-preco", label: "Maior preço" },
+  { value: "nome", label: "Nome" },
+];
+
+export function FilterSheet({
+  id,
+  sort,
+  onSort,
+  min,
+  max,
+  onMin,
+  onMax,
+  groups,
+  selected,
+  onToggle,
+  onClear,
+  onClose,
+  active,
+  total,
+}) {
+  const panel = useRef(null);
+  const close = useRef(null);
+
+  useEffect(() => {
+    close.current?.focus();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  // O teclado é tratado no painel, para o Escape não fechar também a busca atrás dele.
+  function onKey(event) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = panel.current?.querySelectorAll("button, input");
+    if (!focusable?.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  return (
+    <div
+      className="sheet"
+      onKeyDown={onKey}
+      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        className="sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-titulo`}
+        ref={panel}
+      >
+        <header className="sheet-head">
+          <h2 id={`${id}-titulo`}>Filtros</h2>
+          <button
+            className="icon-btn"
+            type="button"
+            aria-label="Fechar filtros"
+            onClick={onClose}
+            ref={close}
+          >
+            <IconMenu open />
+          </button>
+        </header>
+
+        <div className="sheet-body">
+          <fieldset>
+            <legend>Ordenar</legend>
+            {sortOptions.map((option) => (
+              <label className="check" key={option.value}>
+                <input
+                  type="radio"
+                  name={`${id}-ordenar`}
+                  checked={sort === option.value}
+                  onChange={() => onSort(option.value)}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <fieldset>
+            <legend>Preço</legend>
+            <div className="filter-row">
+              <label className="field">
+                <span>Mínimo</span>
+                <input
+                  inputMode="numeric"
+                  value={min}
+                  onChange={(event) => onMin(event.target.value.replace(/[^\d]/g, ""))}
+                />
+              </label>
+              <label className="field">
+                <span>Máximo</span>
+                <input
+                  inputMode="numeric"
+                  value={max}
+                  onChange={(event) => onMax(event.target.value.replace(/[^\d]/g, ""))}
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          {groups.map((group) => (
+            <fieldset key={group.key}>
+              <legend>{group.label}</legend>
+              {group.options.map((option) => (
+                <label className="check" key={option.value}>
+                  <input
+                    type="checkbox"
+                    checked={selected[group.key]?.includes(option.value) || false}
+                    onChange={() => onToggle(group.key, option.value)}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+
+        <footer className="sheet-foot">
+          <button className="text-btn" type="button" onClick={onClear} disabled={!active}>
+            Limpar
+          </button>
+          <button className="btn" type="button" onClick={onClose}>
+            Ver {total} {total === 1 ? "peça" : "peças"}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}

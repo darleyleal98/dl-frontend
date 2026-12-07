@@ -1,8 +1,9 @@
 import "./globals.css";
 import { Jost } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { Providers } from "@/components/Providers";
+import { CookieNotice } from "@/features/shell/components/CookieNotice";
+import { Footer } from "@/features/shell/components/Footer";
+import { Header } from "@/features/shell/components/Header";
+import { Providers } from "@/features/shell/providers";
 
 const jost = Jost({
   subsets: ["latin", "latin-ext"],
@@ -16,7 +17,7 @@ export const metadata = {
     default: "Darley Leal",
     template: "%s — Darley Leal",
   },
-  description: "Casa pequena. Velas, objetos e vestir masculino, pelo mesmo critério.",
+  description: "Casa pequena. Velas, fragrâncias, decoração e vestir masculino.",
   applicationName: "Darley Leal",
 };
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }) {
           <a className="skip" href="#conteudo">
             Ir ao conteúdo
           </a>
+          <CookieNotice />
           <Header />
           <main id="conteudo">{children}</main>
           <Footer />

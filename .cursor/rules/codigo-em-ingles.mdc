@@ -1,0 +1,10 @@
+---
+description: Inglês nas pastas, rotas e identificadores
+alwaysApply: true
+---
+
+# Língua do código
+
+Pastas, rotas, arquivos e identificadores ficam em inglês. O texto que a pessoa lê na tela fica em português.
+
+`README.md` e `docs/` continuam escritos em português e citam os caminhos em inglês.

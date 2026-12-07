@@ -1,4 +1,4 @@
-import { CheckoutView } from "@/components/CheckoutView";
+import { CheckoutView } from "@/features/checkout/components/CheckoutView";
 
 export const metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
