@@ -27,11 +27,11 @@ features/home/             carrossel de abertura e seus slides
 features/catalog/          data.js, queries.js, grade e card
 features/product/          página da peça
 features/cart/             sacola
-features/checkout/         formulário e ação que recalcula o preço
+features/checkout/         etapas, modelos, serviços, resumo e ação que recalcula o preço
 features/search/           painel de busca do cabeçalho e ação que abre /search
-features/account/          conta local
+features/account/          entrada e conta neste navegador
 features/contact/          mensagem local
-features/content/          textos provisórios compartilhados
+features/content/          políticas e cartas da marca
 features/shell/            cabeçalho, rodapé, aviso de cookies, logotipo, ícones, providers
 shared/format.js           preço, estoque, totais, amostras de cor
 public/images/             fotografias do catálogo
@@ -45,9 +45,11 @@ Classificação dos módulos:
 | Client Component | `features/*/components` com `"use client"` | interação, estado de sessão, `localStorage` |
 | Server Action | `features/*/actions.js` com `"use server"` | validação que não pode confiar no navegador |
 
-Ações existentes: `searchAction` (redireciona para `/search?q=`), `registerMessage`, `saveAccount` e `registerOrder`. `registerOrder` relê cada variante por `id`, ignora preço vindo do cliente, limita quantidade ao saldo no modo unidade e não devolve dado de cartão.
+Ações existentes: `searchAction` (redireciona para `/search?q=`), `registerMessage`, `saveAccount` e `registerOrder`. `saveAccount` valida e-mail e senha, aceita `provider` opcional em `google`, `outlook` ou `apple` e devolve papel `cliente`. A tela grava `dl-conta` e abre `/`. A senha não entra na resposta nem em `dl-conta`. Não abre sessão no provedor. `registerOrder` valida comprador, endereço, entrega e a forma de pagamento, relê cada variante por `id`, recota o frete, ignora preço vindo do cliente, limita quantidade ao saldo no modo unidade e não recebe nem devolve dado de cartão.
 
-Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
+O estado do checkout fica num objeto com `buyer`, `address`, `delivery` e `payment`. O resumo é derivado em `summary.js`. Máscaras ficam em `masks.js`. Regras ficam em `validate.js`. `services.js` concentra CEP, cotação e pagamento em `serviceRoutes`. `postalCode` é um modelo de URL. `shipping` vazio usa a cotação local: modalidade Padrão, R$ 32,00, 5 dias, somados a `leadDays`. `payment` vazio faz `submitPayment` retornar `null`. Com a rota preenchida, o corpo enviado traz `method` e, no cartão, `card`. A resposta usada na tela é `{ method, code, line, url }`. A tela percorre comprador, endereço, entrega e pagamento e conserva os campos ao voltar.
+
+Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/curation`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
 
 Catálogo local: 14 peças em `features/catalog/data.js`, quatro categorias, preços em centavos, frete ilustrativo fixo de R$ 32,00 (`ILLUSTRATIVE_SHIPPING_CENTS`). A vela Vetiver usa `stock_mode` sob demanda com 5 dias de feitura.
 
@@ -57,11 +59,11 @@ Estado no navegador:
 |---|---|
 | `dl-cart` | `{ productId, variantId, qty }` |
 | `dl-favorites` | ids de produto |
-| `dl-conta` | nome e e-mail |
+| `dl-conta` | e-mail e papel `cliente`; `provider` e nome quando existirem. Sem senha |
 | `dl-mensagens` | até 20 mensagens de contato |
 | `dl-cookies` | `{ medicao, em }` |
 
-Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. A conta não autentica, o contato não envia e o checkout não cobra.
+Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies do rodapé. A primeira entrada mostra na home a carta de boas-vindas ou de cadastro. Recuperação de senha, pedido, entrega e agradecimento aparecem na própria tela. Nenhuma carta é enviada. A conta não autentica e o contato não envia. O pagamento só parte quando `serviceRoutes.payment` está preenchido.
 
 ## 3. Invariantes
 

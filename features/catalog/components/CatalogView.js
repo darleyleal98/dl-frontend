@@ -100,6 +100,7 @@ export function CatalogView({ category, products }) {
         <p className="kicker">{category.eyebrow}</p>
         <h1>{category.name}</h1>
         <p className="lede">{category.description}</p>
+        {category.sign ? <p>{category.sign}</p> : null}
       </header>
       <img className="banner" src={category.image} alt={category.imageAlt} />
 

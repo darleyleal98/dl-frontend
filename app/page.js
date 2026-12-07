@@ -1,21 +1,41 @@
 import Link from "next/link";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
+import { Letter } from "@/features/content/components/Letter";
+import { letters } from "@/features/content/letters";
 import { HeroCarousel } from "@/features/home/components/HeroCarousel";
 import { getCategories, getFeatured } from "@/features/catalog/queries";
 
-const pillars = [
-  { title: "Detalhe", text: "O acabamento é a mensagem." },
-  { title: "Contenção", text: "Um elemento a menos é a primeira opção." },
-  { title: "Calor", text: "Cores de madeira, couro, linho e cera." },
-  { title: "Permanência", text: "Nada que envelheça numa estação." },
+const lines = [
+  {
+    href: "/house",
+    image: "/images/hero-casa.jpg",
+    alt: "Vela em vidro sobre linho, com luz natural lateral",
+    name: "Casa",
+    text: "A atmosfera dos pequenos detalhes.",
+  },
+  {
+    href: "/category/vestuario",
+    image: "/images/hero-vestuario.jpg",
+    alt: "Punho de camisa de linho",
+    name: "Vestir",
+    text: "Estilo que permanece.",
+  },
 ];
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }) {
+  const params = await searchParams;
+  const carta = params?.carta;
+  const letter = carta === "welcome" || carta === "registration" ? letters[carta] : null;
   const categories = getCategories();
   const featured = getFeatured();
 
   return (
     <>
+      {letter ? (
+        <div className="wrap">
+          <Letter letter={letter} />
+        </div>
+      ) : null}
       <section className="hero wrap">
         <HeroCarousel />
         <div className="hero-copy">
@@ -26,11 +46,18 @@ export default function HomePage() {
           </h1>
           <span className="filete" />
           <p className="lede">
-            Uma casa pequena. Velas, fragrâncias, decoração e vestir masculino.
+            Uma maneira de viver que valoriza a estética, o cuidado e os detalhes presentes nas
+            escolhas do cotidiano.
           </p>
-          <Link className="btn" href="/house">
-            Ver a casa
-          </Link>
+          <div className="line-grid">
+            {lines.map((line) => (
+              <Link className="category-card" key={line.href} href={line.href}>
+                <img src={line.image} alt={line.alt} />
+                <h2>{line.name}</h2>
+                <p>{line.text}</p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -50,10 +77,16 @@ export default function HomePage() {
       </section>
 
       <section className="section wrap">
-        <header className="section-head">
-          <p className="kicker">Seleção</p>
-          <h2>Peças em destaque</h2>
-        </header>
+        <div className="editorial">
+          <h2>A beleza está na maneira de viver.</h2>
+          <p className="lede">
+            Vestir-se bem, cuidar de si e construir ambientes que transmitam identidade. Diferentes
+            escolhas, conectadas por um mesmo olhar.
+          </p>
+        </div>
+      </section>
+
+      <section className="section wrap">
         <div className="product-grid">
           {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
@@ -61,43 +94,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="band band-sand">
-        <div className="wrap editorial">
-          <img src="/images/hero-vestuario.jpg" alt="Punho de camisa de linho" />
-          <div className="hero-copy">
-            <p className="kicker">Linha vestuário</p>
-            <h2>Punho, gola, costura.</h2>
-            <p className="lede">Mais detalhe que pose. O caimento fica à vista.</p>
-            <Link className="text-link" href="/category/vestuario">
-              Ver as peças
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <section className="band">
         <div className="wrap editorial">
-          <img src="/images/amber-wood.jpg" alt="Vela em vidro com cera clara" />
-          <div className="hero-copy">
-            <p className="kicker">Para o fim do dia</p>
-            <h2>Uma vela para o fim do dia.</h2>
-            <p className="lede">A casa começa pelas velas e segue na mesma voz.</p>
-            <Link className="text-link" href="/category/casa-velas">
-              Ver as velas
-            </Link>
+          <div className="life-row">
+            <img src="/images/hero-casa.jpg" alt="Vela em vidro sobre linho, com luz natural lateral" />
+            <img src="/images/bandeja.jpg" alt="Bandeja de nogueira sobre pedra clara" />
+            <img src="/images/santal.jpg" alt="Difusor de vidro com varetas, sobre linho" />
           </div>
+          <h2>O cotidiano merece atenção.</h2>
+          <p className="lede">
+            Entre momentos de pausa, referências, ambientes e escolhas pessoais, encontramos beleza
+            nas pequenas experiências que compõem a vida.
+          </p>
         </div>
-      </section>
-
-      <section className="section wrap">
-        <ul className="pillars">
-          {pillars.map((pillar) => (
-            <li key={pillar.title}>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.text}</p>
-            </li>
-          ))}
-        </ul>
       </section>
     </>
   );

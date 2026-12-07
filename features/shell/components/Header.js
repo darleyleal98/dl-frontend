@@ -18,7 +18,7 @@ const links = [
     label: category.nav,
     sub: true,
   })),
-  { href: "/category/vestuario", label: "Vestuário" },
+  { href: "/category/vestuario", label: "Vestir" },
   { href: "/about", label: "Sobre" },
   { href: "/account", label: "Conta" },
   { href: "/favorites", label: "Favoritos" },
@@ -158,7 +158,7 @@ export function Header() {
           </div>
         </div>
         <Link href="/category/vestuario" aria-current={current("/category/vestuario") ? "page" : undefined}>
-          Vestuário
+          Vestir
         </Link>
         <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>
           Sobre

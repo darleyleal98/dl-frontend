@@ -12,7 +12,7 @@ export const heroSlides = [
   {
     image: "/images/hero-vestuario.jpg",
     alt: "Detalhe do punho e da costura do linho",
-    label: "Linha Vestuário",
+    label: "Linha Vestir",
     href: "/category/vestuario",
   },
   {
@@ -24,7 +24,7 @@ export const heroSlides = [
   {
     image: "/images/calca.jpg",
     alt: "Calça de lã cinza, dobrada, com a prega à vista",
-    label: "Linha Vestuário",
+    label: "Linha Vestir",
     href: "/category/vestuario",
   },
 ];

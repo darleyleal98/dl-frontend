@@ -1,12 +1,31 @@
 "use server";
 
+import { entries } from "@/features/account/entries";
+
 const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function saveAccount(_state, formData) {
-  const nome = String(formData.get("nome") || "").trim();
+  const provider = String(formData.get("provider") || "");
   const mail = String(formData.get("email") || "").trim();
-  if (!nome || !email.test(mail)) {
-    return { ok: false, error: "Informe nome e um e-mail válido." };
+  const senha = String(formData.get("senha") || "");
+  const nome = String(formData.get("nome") || "").trim();
+  const known = entries.some((entry) => entry.id === provider);
+  if (provider && !known) {
+    return { ok: false, error: "Escolha uma entrada." };
   }
-  return { ok: true, account: { nome, email: mail } };
+  if (known) {
+    const account = { role: "cliente", provider };
+    if (nome) account.nome = nome;
+    if (mail) {
+      if (!email.test(mail)) return { ok: false, error: "Informe um e-mail válido." };
+      account.email = mail;
+    }
+    return { ok: true, account };
+  }
+  if (!email.test(mail) || !senha) {
+    return { ok: false, error: "Informe e-mail e senha." };
+  }
+  const account = { email: mail, role: "cliente" };
+  if (nome) account.nome = nome;
+  return { ok: true, account };
 }

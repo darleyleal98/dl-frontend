@@ -28,7 +28,7 @@ export function ContactForm() {
         <textarea name="mensagem" />
       </label>
       {state?.error ? <p className="form-error">{state.error}</p> : null}
-      {state?.ok ? <p className="fine">Mensagem registrada neste navegador. Não foi enviada.</p> : null}
+      {state?.ok ? <p className="fine">Mensagem registrada.</p> : null}
       <button className="btn" type="submit" disabled={pending}>
         {pending ? "Registrando" : "Registrar"}
       </button>

@@ -19,7 +19,7 @@ export default function FavoritesPage() {
           <p>Nenhuma peça guardada.</p>
           <div className="actions" style={{ justifyContent: "center" }}>
             <Link className="btn" href="/house">
-              Ver a casa
+              Explore Casa.
             </Link>
           </div>
         </div>

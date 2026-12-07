@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CookieButton } from "@/features/shell/components/CookieButton";
+import { CookieLink } from "@/features/shell/components/CookieLink";
 import { IconInstagram, IconPinterest } from "@/features/shell/components/Icons";
 import { Logo } from "@/features/shell/components/Logo";
 import { getCategories } from "@/features/catalog/queries";
@@ -9,15 +9,51 @@ const marks = { instagram: IconInstagram, pinterest: IconPinterest };
 
 export function Footer() {
   const categories = getCategories();
+  const groups = [
+    {
+      label: "Explorar",
+      links: [
+        { href: "/house", label: "Casa" },
+        ...categories.map((category) => ({
+          href: `/category/${category.slug}`,
+          label: category.nav,
+        })),
+      ],
+    },
+    {
+      label: "Minha conta",
+      links: [
+        { href: "/account", label: "Minha conta" },
+        { href: "/favorites", label: "Favoritos" },
+        { href: "/cart", label: "Sacola" },
+      ],
+    },
+    {
+      label: "A marca",
+      links: [
+        { href: "/about", label: "Sobre Darley Leal" },
+        { href: "/contact", label: "Contato" },
+      ],
+    },
+    {
+      label: "Atendimento",
+      links: [
+        { href: "/policies#shipping", label: "Entregas" },
+        { href: "/policies#returns", label: "Trocas e devoluções" },
+        { href: "/policies#payment", label: "Formas de pagamento" },
+      ],
+    },
+  ];
+
   return (
     <footer className="site-footer">
-      <div className="wrap footer-top">
+      <div className="wrap">
         <div className="footer-brand">
           <Link href="/" aria-label="Darley Leal, início">
             <Logo variant="principal" />
           </Link>
-          <span className="filete" />
-          <p className="footer-head">Redes</p>
+          <p className="footer-sign">Poucas coisas. Bem escolhidas.</p>
+          <p className="footer-lede">Moda, casa e escolhas para viver bem.</p>
           <ul className="social">
             {social.map((rede) => {
               const Mark = marks[rede.id];
@@ -38,40 +74,31 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="footer-cols">
-          <nav className="footer-col" aria-label="Catálogo">
-            <p className="footer-head">Catálogo</p>
-            <Link href="/house">Casa</Link>
-            {categories.map((category) => (
-              <Link key={category.slug} href={`/category/${category.slug}`}>
-                {category.nav}
-              </Link>
-            ))}
-          </nav>
-          <nav className="footer-col" aria-label="Minha conta">
-            <p className="footer-head">Conta</p>
-            <Link href="/account">Conta</Link>
-            <Link href="/favorites">Favoritos</Link>
-            <Link href="/cart">Sacola</Link>
-          </nav>
-          <nav className="footer-col" aria-label="Institucional">
-            <p className="footer-head">Institucional</p>
-            <Link href="/about">Sobre</Link>
-            <Link href="/contact">Contato</Link>
-          </nav>
-          <nav className="footer-col" aria-label="Informações">
-            <p className="footer-head">Informações</p>
-            <Link href="/policies#shipping">Entregas</Link>
-            <Link href="/policies#returns">Trocas</Link>
+        <hr className="footer-rule" />
+
+        <nav className="footer-nav" aria-label="Rodapé">
+          {groups.map((group) => (
+            <div className="footer-col" key={group.label}>
+              <p className="footer-head">{group.label}</p>
+              {group.links.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <hr className="footer-rule" />
+
+        <div className="footer-base">
+          <p className="fine">© {new Date().getFullYear()} Darley Leal</p>
+          <nav className="footer-legal" aria-label="Informações legais">
             <Link href="/policies#privacy">Privacidade</Link>
-            <Link href="/policies#payment">Pagamento</Link>
+            <Link href="/policies#terms">Termos</Link>
+            <CookieLink />
           </nav>
         </div>
-      </div>
-
-      <div className="wrap footer-base">
-        <p className="fine">© {new Date().getFullYear()} Darley Leal</p>
-        <CookieButton />
       </div>
     </footer>
   );

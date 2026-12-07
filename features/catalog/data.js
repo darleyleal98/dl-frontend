@@ -89,11 +89,12 @@ export const categories = [
   {
     slug: "vestuario",
     line: "vestuario",
-    lineLabel: "Vestuário",
-    eyebrow: "Guarda-roupa",
-    name: "Seleção para homens",
-    nav: "Vestuário",
-    description: "Linho, lã e algodão, de corte reto.",
+    eyebrow: "Linha Vestir",
+    name: "Estilo é uma forma de expressão.",
+    nav: "Vestir",
+    lineLabel: "Vestir",
+    description:
+      "Mais do que acompanhar tendências, vestir-se é reconhecer aquilo que representa sua personalidade.",
     image: "/images/hero-vestuario.jpg",
     imageAlt: "Punho de camisa de linho",
     filters: [

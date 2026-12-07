@@ -18,7 +18,7 @@ export function CartView() {
         <p className="lede">Nenhuma peça por aqui.</p>
         <div className="actions" style={{ justifyContent: "center" }}>
           <Link className="btn" href="/house">
-            Continuar na casa
+            Continuar comprando
           </Link>
         </div>
       </div>
@@ -73,19 +73,18 @@ export function CartView() {
           <span>{formatPrice(values.subtotal)}</span>
         </div>
         <div className="summary-row">
-          <span>Entrega ilustrativa</span>
+          <span>Frete</span>
           <span>{formatPrice(values.shipping)}</span>
         </div>
         <div className="summary-total">
-          <span>Total simulado</span>
+          <span>Total</span>
           <span>{formatPrice(values.total)}</span>
         </div>
-        <p className="fine">A entrega e o total são simulados. Nenhum pagamento é processado.</p>
         <Link className="btn" href="/checkout">
-          Seguir
+          Continuar
         </Link>
         <Link className="btn-ghost" href="/house">
-          Continuar
+          Continuar comprando
         </Link>
       </aside>
     </div>

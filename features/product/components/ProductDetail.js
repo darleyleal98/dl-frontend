@@ -7,7 +7,6 @@ import { IconChevron, IconHeart } from "@/features/shell/components/Icons";
 import { useStore } from "@/features/shell/providers";
 import { canBuy, getCategory, isOnDemand } from "@/features/catalog/queries";
 import { availabilityLabel, colorSwatches, formatPrice, variantLabel } from "@/shared/format";
-import { returnPolicy } from "@/features/content/policies";
 
 function findVariant(product, options) {
   return product.variants.find((variant) =>
@@ -22,7 +21,6 @@ export function ProductDetail({ product, related }) {
   const [qty, setQty] = useState(1);
   const [image, setImage] = useState(0);
   const [added, setAdded] = useState(false);
-  const [panel, setPanel] = useState("descricao");
   const [openOption, setOpenOption] = useState(null);
   const { add, hasFavorite, toggleFavorite } = useStore();
   const saved = hasFavorite(product.id);
@@ -217,51 +215,23 @@ export function ProductDetail({ product, related }) {
             )}
           </div>
 
-          <div className="tabs" role="tablist" aria-label="Sobre a peça">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={panel === "descricao"}
-              className={panel === "descricao" ? "is-selected" : undefined}
-              onClick={() => setPanel("descricao")}
-            >
-              Descrição
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={panel === "trocas"}
-              className={panel === "trocas" ? "is-selected" : undefined}
-              onClick={() => setPanel("trocas")}
-            >
-              Trocas e devoluções
-            </button>
-          </div>
-          {panel === "descricao" ? (
-            <div role="tabpanel">
-              <p className="lede">{product.description}</p>
-              {product.specs.length > 0 ? (
-                <dl className="specs">
-                  {product.specs.map((spec) => (
-                    <div key={spec.label}>
-                      <dt>{spec.label}</dt>
-                      <dd>{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-              <p className="fine note">Peça demonstrativa. Nome e valor ilustrativos. Disponibilidade simulada.</p>
-            </div>
-          ) : (
-            <div className="tab-copy" role="tabpanel">
-              {returnPolicy.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+          <p className="detail-label">Detalhes e características.</p>
+          <p className="lede">{product.description}</p>
+          {product.specs.length > 0 ? (
+            <dl className="specs">
+              {product.specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
               ))}
-              {isOnDemand(variant) ? (
-                <p>Esta peça é feita sob encomenda. O prazo de feitura é de {variant.leadDays} dias, somado ao da entrega.</p>
-              ) : null}
-            </div>
-          )}
+            </dl>
+          ) : null}
+          {isOnDemand(variant) ? (
+            <p className="fine note">
+              Esta peça é feita sob encomenda. O prazo de feitura é de {variant.leadDays} dias, somado ao da entrega.
+            </p>
+          ) : null}
         </div>
       </article>
 

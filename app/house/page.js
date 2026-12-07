@@ -4,7 +4,7 @@ import { getCategories, getProductsByCategory } from "@/features/catalog/queries
 
 export const metadata = {
   title: "Casa",
-  description: "Velas, fragrâncias e decoração da linha casa.",
+  description: "Os aromas, texturas e elementos que constroem a atmosfera da casa.",
 };
 
 export default function HousePage() {
@@ -13,15 +13,18 @@ export default function HousePage() {
   return (
     <div className="wrap page">
       <header className="page-intro">
-        <h1>A casa</h1>
-        <p className="lede">Velas, fragrâncias e decoração, pelo mesmo critério.</p>
+        <h1>A atmosfera dos pequenos detalhes.</h1>
+        <p className="lede">
+          Uma casa também expressa personalidade. Os aromas, objetos, texturas e elementos que
+          escolhemos ajudam a construir ambientes que acolhem e refletem nossa maneira de viver.
+        </p>
       </header>
       {groups.map((group) => (
         <section className="group" key={group.slug}>
           <header className="group-head">
             <h2>{group.nav}</h2>
             <Link className="text-link" href={`/category/${group.slug}`}>
-              Ver tudo
+              Conheça a seleção.
             </Link>
           </header>
           <div className="product-grid">
@@ -31,6 +34,11 @@ export default function HousePage() {
           </div>
         </section>
       ))}
+      <p className="editorial">
+        <Link className="text-link" href="/category/vestuario">
+          Explore Vestir.
+        </Link>
+      </p>
     </div>
   );
 }

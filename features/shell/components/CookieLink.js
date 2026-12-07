@@ -2,9 +2,9 @@
 
 import { openCookieNotice } from "@/features/shell/cookies";
 
-export function CookieButton() {
+export function CookieLink() {
   return (
-    <button className="text-btn" type="button" onClick={openCookieNotice}>
+    <button type="button" onClick={() => openCookieNotice({ focus: true })}>
       Cookies
     </button>
   );

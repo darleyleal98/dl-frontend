@@ -275,7 +275,7 @@ Status: vitrine demonstrativa pronta, organizada por funcionalidade. Conta real 
 
 ## 1. O que já está no ar
 
-CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Server Actions validam busca, contato, conta e o pedido ilustrativo.
+CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Server Actions validam busca, contato, conta e o checkout.
 
 | Caminho | Função hoje |
 |---|---|
@@ -285,9 +285,9 @@ CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas,
 | `shared/format.js` | Preço, estoque e totais |
 | `public/images/` | Fotos locais |
 
-Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
+Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/curation`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
 
-No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`. A conta não autentica. O contato não envia. O checkout não cobra. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha tem as abas Descrição e Trocas e devoluções, e cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
+No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`. `/account` pede e-mail e senha e oferece Google, Outlook ou Apple. A senha não é gravada. A entrada válida abre a home. A primeira entrada mostra a carta de boas-vindas ou de cadastro. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. `dl-conta` guarda e-mail e, quando houver, provedor e nome. A conta não autentica. O contato não envia. O checkout tem quatro etapas: comprador, endereço, entrega e pagamento. O frete do resumo entra depois da modalidade. A cotação local é Padrão, R$ 32,00, 5 dias, somados à feitura. O pagamento só parte quando `serviceRoutes.payment` está preenchido; a confirmação então mostra o código Pix ou o boleto devolvido. A tela final mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha traz detalhes e características. Cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
 
 ## 2. Marca na tela
 
@@ -305,11 +305,11 @@ A grade da categoria ganha filtros em menu, troca entre lista e grade por ícone
 
 A home, o menu e o rodapé continuam com as duas linhas, Casa e Vestuário, sem submarca.
 
-O rodapé separa a marca das listas: logotipo, filete e redes de um lado; quatro colunas nomeadas, Catálogo, Conta, Institucional e Informações, do outro. Os endereços das redes ficam em `features/shell/social.js`. A base traz o ano e o botão que reabre o aviso de cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional e ainda não tem ferramenta ligada.
+O rodapé centraliza o logotipo, a assinatura e a linha Moda, casa e escolhas para viver bem. Instagram e Pinterest ficam abaixo, com endereços em `features/shell/social.js`. Um filete separa os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Outro filete separa o ano, à esquerda, de Privacidade, Termos e Cookies, à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
 
 ## 4. Ficha
 
-Duas abas: Descrição, e Trocas e devoluções. A segunda mostra a política geral e, na peça sob demanda, o prazo de feitura.
+A ficha mostra detalhes e características. Na peça sob demanda, o prazo de feitura continua na ficha.
 
 Roupa: cor, tamanho, descrição, sugestão de uso, detalhes da peça e detalhes técnicos. Tamanhos 34 a 44 e P, M, G são a grade daquela peça, não um componente diferente.
 
@@ -379,7 +379,7 @@ Um preço por variante. Sem cupom no lançamento. Parcelamento, se o gateway ofe
 
 1. Início, com as linhas e as peças em destaque.
 2. Categoria, com busca, lista ou grade, e ordenação por nome, preço e mais vendidos.
-3. Ficha, com galeria, variantes, quantidade e as abas Descrição e Trocas e devoluções.
+3. Ficha, com galeria, variantes, quantidade e detalhes e características.
 4. Sacola.
 5. Entrada, obrigatória antes do pedido.
 6. Endereço e frete.

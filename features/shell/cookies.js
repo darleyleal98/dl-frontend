@@ -18,11 +18,14 @@ export function saveCookieChoice(medicao) {
   }
 }
 
-export function openCookieNotice() {
-  window.dispatchEvent(new Event(EVENT));
+export function openCookieNotice({ focus = false } = {}) {
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { focus } }));
 }
 
 export function onCookieNotice(handler) {
-  window.addEventListener(EVENT, handler);
-  return () => window.removeEventListener(EVENT, handler);
+  function listen(event) {
+    handler(event.detail || {});
+  }
+  window.addEventListener(EVENT, listen);
+  return () => window.removeEventListener(EVENT, listen);
 }

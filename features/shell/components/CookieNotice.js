@@ -13,10 +13,9 @@ export function CookieNotice() {
 
   useEffect(() => {
     const choice = readCookieChoice();
-    if (!choice) setShow(true);
-    else setMedicao(Boolean(choice.medicao));
-    return onCookieNotice(() => {
-      reopened.current = true;
+    if (choice) setMedicao(Boolean(choice.medicao));
+    return onCookieNotice(({ focus }) => {
+      reopened.current = Boolean(focus);
       setPrefs(false);
       setShow(true);
     });
@@ -51,8 +50,7 @@ export function CookieNotice() {
                 <span>Necessários</span>
               </label>
               <p className="cookie-copy">
-                Sacola, favoritos e o nome na conta. Sem eles a vitrine não funciona. Ficam neste
-                navegador e não vão para servidor.
+                Sacola, favoritos e o nome na conta. Ficam neste navegador.
               </p>
             </div>
             <div className="cookie-pref">
@@ -65,8 +63,7 @@ export function CookieNotice() {
                 <span>Medição de uso</span>
               </label>
               <p className="cookie-copy">
-                Ainda não há ferramenta de medição nesta loja. A escolha fica guardada para quando
-                existir.
+                A medição de uso é opcional. A escolha fica neste navegador.
               </p>
             </div>
             <div className="cookie-actions">

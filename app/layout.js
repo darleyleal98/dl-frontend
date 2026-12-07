@@ -17,7 +17,7 @@ export const metadata = {
     default: "Darley Leal",
     template: "%s — Darley Leal",
   },
-  description: "Casa pequena. Velas, fragrâncias, decoração e vestir masculino.",
+  description: "Poucas coisas. Bem escolhidas. Casa, vestir e as escolhas do cotidiano.",
   applicationName: "Darley Leal",
 };
 

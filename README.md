@@ -80,11 +80,11 @@ features/home/               carrossel de abertura e seus slides
 features/catalog/            data.js, queries.js, grade, card e modal de filtros
 features/product/            página da peça
 features/cart/               sacola
-features/checkout/           formulário e ação que recalcula o preço
+features/checkout/           etapas, modelos, serviços, resumo e ação que recalcula o preço
 features/search/             painel de busca do cabeçalho e ação que abre /search
-features/account/            conta local
+features/account/            entrada e conta neste navegador
 features/contact/            mensagem local
-features/content/            textos provisórios compartilhados
+features/content/            políticas e cartas da marca
 features/shell/              cabeçalho, rodapé, aviso de cookies, logotipo, ícones e useStore
 shared/format.js             preço, estoque, totais e amostras de cor
 public/images/               fotografias do catálogo
@@ -96,10 +96,10 @@ Página em `app/` é Server Component. Interação (sacola, favoritos, filtros, 
 |---|---|---|
 | `searchAction` | `features/search/actions.js` | Redireciona para `/search?q=` |
 | `registerMessage` | `features/contact/actions.js` | Valida nome, e-mail e mensagem |
-| `saveAccount` | `features/account/actions.js` | Valida nome e e-mail |
-| `registerOrder` | `features/checkout/actions.js` | Recalcula o total pelo catálogo e ignora preço vindo do cliente |
+| `saveAccount` | `features/account/actions.js` | Valida e-mail e senha. A senha não é gravada |
+| `registerOrder` | `features/checkout/actions.js` | Valida comprador, endereço, entrega e forma de pagamento, recota o frete e ignora preço vindo do cliente |
 
-Sacola, favoritos, conta e mensagens continuam no `localStorage`. A ação não grava no servidor. O checkout não devolve número de cartão.
+Sacola, favoritos, conta e mensagens continuam no `localStorage`. A ação não grava no servidor. O número do cartão fica no estado da etapa e não segue no pedido.
 
 As páginas não leem `features/catalog/data.js` direto. Passam por `features/catalog/queries.js`. Numa integração futura, o corpo dessas funções passa a chamar a API e a assinatura permanece:
 
@@ -117,18 +117,19 @@ Pastas e segmentos de `app/` ficam em inglês. O texto da tela continua em portu
 
 | Rota | O que faz |
 |---|---|
-| `/` | Home: hero, linhas, destaques e faixas editoriais |
+| `/` | Home: hero, linhas, texto institucional, seleção e faixa de cotidiano |
 | `/house` | Hub da linha casa (velas, fragrâncias e decoração) |
 | `/category/[slug]` | Listagem com modal de ordenação e filtros, grade ou lista e carregamento progressivo |
-| `/product/[slug]` | Galeria, variações abertas por clique, quantidade, abas Descrição e Trocas, peças próximas |
+| `/product/[slug]` | Galeria, variações abertas por clique, quantidade, detalhes e peças próximas |
 | `/search?q=` | Resultado em grade do termo buscado no cabeçalho |
 | `/favorites` | Peças guardadas neste navegador |
-| `/cart` | Quantidades, remoção, subtotal e total simulado |
-| `/checkout` | Formulário visual de compra, sem pagamento |
-| `/account` | Nome e e-mail só neste navegador |
-| `/about` | Texto institucional |
+| `/cart` | Quantidades, remoção, subtotal, frete e total |
+| `/checkout` | Quatro etapas: comprador, endereço, entrega e pagamento |
+| `/account` | E-mail, senha e entrada por Google, Outlook ou Apple. A entrada válida abre a home. A primeira entrada mostra a carta de boas-vindas ou de cadastro. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. A senha não fica no navegador |
+| `/about` | Apresentação da marca e os quatro princípios |
+| `/curation` | Texto da curadoria |
 | `/contact` | Formulário que não envia para servidor |
-| `/policies` | Entregas, trocas, privacidade e pagamento (textos provisórios) |
+| `/policies` | Entregas, trocas, privacidade e pagamento |
 
 `app/loading.js`, `app/error.js` e `app/not-found.js` cobrem carregamento, erro e página inexistente.
 
@@ -138,11 +139,13 @@ Pastas e segmentos de `app/` ficam em inglês. O texto da tela continua em portu
 |---|---|
 | `dl-cart` | `{ productId, variantId, qty }` |
 | `dl-favorites` | ids de produto |
-| `dl-conta` | nome e e-mail |
+| `dl-conta` | e-mail, papel `cliente` e, quando houver, `provider` e nome. A senha não entra nesta chave |
 | `dl-mensagens` | até 20 mensagens de contato |
 | `dl-cookies` | `{ medicao, em }`, a escolha feita no aviso |
 
-Preços ficam em centavos. O frete ilustrativo é fixo (`ILLUSTRATIVE_SHIPPING_CENTS` em `shared/format.js`) e entra no total quando a sacola tem itens. Estoque é por variante: `unidade` (número em `stock`) ou `sob_demanda` (`leadDays`, sem baixa de estoque). A vela Vetiver usa encomenda de 5 dias. O checkout valida no servidor, não grava dados de cartão e limpa a sacola. A confirmação existe só naquela tela.
+Preços ficam em centavos. Na sacola, o frete ilustrativo é fixo (`ILLUSTRATIVE_SHIPPING_CENTS` em `shared/format.js`) e entra no total quando há itens. No checkout, o resumo guarda linhas, quantidades, subtotal, frete e total. O frete fica em branco até a modalidade. A cotação local devolve uma modalidade, Padrão, a R$ 32,00 em 5 dias, somados aos dias de feitura. Estoque é por variante: `unidade` (número em `stock`) ou `sob_demanda` (`leadDays`, sem baixa de estoque). A vela Vetiver usa encomenda de 5 dias.
+
+O checkout separa comprador, endereço, entrega, pagamento e resumo. As regras ficam em `validate.js` e `summary.js`. CEP, frete e pagamento passam por `services.js`, nas rotas `serviceRoutes`. Com `shipping` vazio, a cotação é local. Com `payment` vazio, `submitPayment` não é chamado. O CEP usa o modelo `serviceRoutes.postalCode`. Ao concluir, a sacola é limpa e a mesma tela mostra o pedido, a entrega e o agradecimento. Se o endpoint de pagamento responde, a confirmação inclui o código Pix ou o boleto devolvido.
 
 `id` e `slug` são campos distintos. A URL pública usa o slug. A sacola e os favoritos usam o id. Hoje os dois valores coincidem no catálogo local.
 
@@ -189,13 +192,15 @@ Layout mobile first. A navegação de desktop entra a partir de 900 px. Largura 
 
 A tela mostra só o que está em uso. Ordenação e filtros moram juntos num modal, aberto pelo botão `Filtros`, que leva o ícone de ordenação e soma quantos critérios estão ativos. O modal é `features/catalog/components/FilterSheet.js`, entra pela direita, traz `Ordenar`, `Preço` e os grupos da categoria, e fecha por Esc, pelo X, pelo fundo ou pelo botão que diz quantas peças restam. Ao fechar, o foco volta ao botão `Filtros`. Grade e lista são dois ícones. Cor, tamanho e volume vivem dentro da peça: cada opção é uma linha com o valor atual, e as alternativas aparecem ao clicar. Variação com um único valor não vira controle. A listagem não conta peças na barra: a quantidade aparece dentro da peça, no seletor que acompanha o botão da sacola.
 
-A home abre com um carrossel de quatro imagens que alterna casa e vestuário, definido em `features/home/slides.js`. Cada imagem leva à categoria correspondente, a linha aparece num rótulo abaixo da foto, e os controles são dois pontos de filete e duas setas que surgem no ponteiro ou no foco. A troca automática acontece a cada 6 s, para quando o ponteiro ou o foco entra no carrossel e não roda com `prefers-reduced-motion: reduce`. No celular, arrastar troca a imagem.
+A home abre com um carrossel de quatro imagens que alterna casa e vestuário, definido em `features/home/slides.js`. Cada imagem leva à categoria correspondente, a linha aparece num rótulo abaixo da foto, e os controles são dois pontos de filete e duas setas que surgem no ponteiro ou no foco. A troca automática acontece a cada 6 s, para quando o ponteiro ou o foco entra no carrossel e não roda com `prefers-reduced-motion: reduce`. No celular, arrastar troca a imagem. Abaixo do carrossel ficam os acessos Casa e Vestir, a grade de categorias, o texto institucional, a seleção e uma faixa com três fotografias do cotidiano.
 
 A busca é uma só, a do cabeçalho, em `features/search/components/SearchPanel.js`. Abre com a loja inteira à vista e vai estreitando a lista conforme a pessoa digita. O botão `Filtros` dela abre o mesmo modal da listagem, com ordenação, faixa de preço e categoria. `Ver em página` aparece quando há texto e leva a `/search`, que continua servindo para link e para ver em grade.
 
-O rodapé separa a marca das listas: logotipo, filete e redes de um lado; quatro colunas nomeadas (Catálogo, Conta, Institucional e Informações) do outro, em duas colunas no celular e quatro a partir de 900 px. A base traz o ano e o botão que reabre o aviso de cookies. Os endereços das redes em `features/shell/social.js` são provisórios: a marca ainda não confirmou as contas.
+O rodapé centraliza o logotipo, a assinatura e a linha Moda, casa e escolhas para viver bem., com Instagram e Pinterest logo abaixo. Os endereços ficam em `features/shell/social.js`. Um filete separa quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular os grupos ficam em duas colunas; a partir de 900 px, em quatro. Outro filete separa a base: o ano à esquerda e Privacidade, Termos e Cookies à direita. Cookies reabre o aviso.
 
-O aviso de cookies é uma faixa fixa no pé da tela, em espresso sobre marfim, com `Continuar sem aceitar`, `Preferências` e `Aceitar`. Em preferências, os necessários ficam marcados e travados; a medição de uso é opcional e hoje não tem ferramenta ligada a ela. A escolha vai para `dl-cookies` e o aviso não volta até ser reaberto pelo rodapé.
+As cartas ficam em `features/content/letters.js`. A primeira entrada abre a de boas-vindas ou a de cadastro na home. A recuperação de senha mostra a carta no próprio formulário. Ao concluir o checkout, a tela mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada.
+
+O aviso de cookies abre no primeiro login, quando ainda não há escolha em `dl-cookies`, e pelo link Cookies do rodapé. É uma faixa fixa no pé da tela, em espresso sobre marfim, com `Continuar sem aceitar`, `Preferências` e `Aceitar`. Em preferências, os necessários ficam marcados e travados; a medição de uso é opcional. A escolha vai para `dl-cookies` e o aviso não volta sozinho.
 
 ## Escopo desta etapa
 

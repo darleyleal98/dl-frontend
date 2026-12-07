@@ -26,8 +26,7 @@ export function availabilityLabel(variantOrStock) {
 
 function stockText(stock) {
   if (!stock) return "Indisponível";
-  if (stock <= 2) return "Últimas unidades";
-  return "Disponível";
+  return "Disponível na Darley Leal.";
 }
 
 export function totals(lines) {
