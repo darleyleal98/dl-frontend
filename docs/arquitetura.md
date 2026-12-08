@@ -125,7 +125,7 @@ Tokens em `:root` de `app/globals.css`:
 | Walnut | `#795B43` | Texto secundário |
 | Camel | `#B58C65` | Ponto, filete e foco; nunca texto corrido |
 
-Tipografia de tela: Jost, carregada como fonte variável. O monograma em `features/shell/components/Logo.tsx` é um SVG com três variantes: `horizontal`, `principal` e `monogram`.
+Tipografia de tela: Jost, carregada como fonte variável. O monograma em `features/shell/components/Logo.tsx` é o contorno do manual, Futura Medium redesenhada, letras espresso e ponto camel, com três variantes: `horizontal`, `principal` e `monogram`.
 
 Ícones de busca, conta, favoritos, sacola, grade, lista e redes seguem um único traço: grade de 24, traço de 1,25, extremidades arredondadas, alvo de toque de 44 px. Cores de produto (`colorSwatches` em `shared/format.ts`) descrevem a peça e ficam fora da paleta institucional.
 

@@ -201,7 +201,7 @@ Tokens em `:root` de `app/globals.css`:
 
 A tipografia de tela é Jost (Google Fonts), alternativa prevista no manual enquanto a Futura PT não tem licença web. Jost não entra no desenho do monograma.
 
-O logotipo em `features/shell/components/Logo.tsx` tem três variantes: `principal`, `horizontal` (cabeçalho) e `monogram` (rodapé). O SVG é uma reconstrução. O vetor oficial ainda é pendência do manual.
+O logotipo em `features/shell/components/Logo.tsx` tem três variantes: `principal`, `horizontal` (cabeçalho) e `monogram` (rodapé). O desenho é o contorno do manual: Futura Medium redesenhada, letras espresso e ponto camel.
 
 Ícones de busca, conta, favoritos e sacola são função da loja, não elementos da marca. Cores de roupa (marinho, oliva, cinza e outras em `colorSwatches`) ficam fora da paleta institucional.
 

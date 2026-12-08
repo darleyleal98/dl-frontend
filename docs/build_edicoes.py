@@ -293,7 +293,7 @@ No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies
 
 Paleta: Ivory `#F3EBDD`, Sand `#D9C6AB`, Espresso `#3C3028`, Walnut `#795B43`, Camel `#B58C65`. Camel é ponto, filete e foco. Nunca texto corrido.
 
-Tipografia de tela: Jost, no lugar da Futura PT, até existir licença web. Jost não redesenha o monograma. O SVG de `features/shell/components/Logo.tsx` é reconstrução. O vetor oficial continua pendente.
+Tipografia de tela: Jost, no lugar da Futura PT, até existir licença web. Jost não redesenha o monograma. O SVG de `features/shell/components/Logo.tsx` é o contorno do manual: Futura Medium redesenhada, letras espresso e ponto camel.
 
 Voz: português, frase curta, sem exclamação, sem superlativo, sem emoji. Unidades com espaço: `150 ml`, `180 g`.
 
@@ -365,7 +365,7 @@ Versão mínima sugerida: Android 8 (API 26). Um módulo de aplicativo, sem flav
 | Walnut | `#795B43` | Texto secundário |
 | Camel | `#B58C65` | Ponto, filete e foco |
 
-Tipografia: Jost, a mesma alternativa digital do site, até a Futura PT ter licença. O monograma é o SVG reconstruído, não um desenho novo.
+Tipografia: Jost, a mesma alternativa digital do site, até a Futura PT ter licença. O monograma é o mesmo contorno do site, o do manual.
 
 ## 2. As mesmas regras da casa
 
