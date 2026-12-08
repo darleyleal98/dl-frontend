@@ -5,26 +5,33 @@ export function OrderSummary({ summary }) {
   return (
     <aside className="summary">
       <h2>Resumo</h2>
-      {summary.lines.map((line) => (
-        <div className="summary-row" key={line.key}>
-          <span>
-            {line.qty} × {line.name}
-            {line.label ? `, ${line.label}` : ""}
-          </span>
-          <span>{formatPrice(line.total)}</span>
+      <div className="summary-lines">
+        {summary.lines.map((line) => (
+          <div className="summary-line" key={line.key}>
+            <span className="summary-piece">
+              {line.name}
+              <span className="summary-qty">
+                {line.qty}
+                {line.label ? ` · ${line.label}` : ""}
+              </span>
+            </span>
+            <span className="summary-value">{formatPrice(line.total)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="summary-figures">
+        <div className="summary-row">
+          <span>Subtotal</span>
+          <span>{formatPrice(summary.subtotal)}</span>
         </div>
-      ))}
-      <div className="summary-row">
-        <span>Subtotal</span>
-        <span>{formatPrice(summary.subtotal)}</span>
-      </div>
-      <div className="summary-row">
-        <span>Frete</span>
-        <span>{freight}</span>
-      </div>
-      <div className="summary-total">
-        <span>Total</span>
-        <span>{formatPrice(summary.total)}</span>
+        <div className="summary-row">
+          <span>Frete</span>
+          <span>{freight}</span>
+        </div>
+        <div className="summary-total">
+          <span>Total</span>
+          <span>{formatPrice(summary.total)}</span>
+        </div>
       </div>
     </aside>
   );

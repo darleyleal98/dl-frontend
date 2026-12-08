@@ -31,20 +31,23 @@ function Field({ id, label, value, onChange, error, inputMode, autoComplete, pla
 export function Progress({ step, reached, onStep }) {
   return (
     <ol className="steps" aria-label="Etapas">
-      {STEP_IDS.map((id, index) => (
-        <li key={id}>
-          <button
-            type="button"
-            className={index === step ? "is-current" : undefined}
-            aria-current={index === step ? "step" : undefined}
-            disabled={index > reached}
-            onClick={() => onStep(index)}
-          >
-            <span>{index + 1}</span>
-            {labels[id]}
-          </button>
-        </li>
-      ))}
+      {STEP_IDS.map((id, index) => {
+        const current = index === step;
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              className={current ? "is-current" : index < step ? "is-done" : undefined}
+              aria-current={current ? "step" : undefined}
+              disabled={index > reached}
+              onClick={() => onStep(index)}
+            >
+              <span className="step-index">{index + 1}</span>
+              {labels[id]}
+            </button>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -55,6 +58,7 @@ export function BuyerStep({ buyer, errors, onChange }) {
   }
   return (
     <div className="form-grid">
+      <h2 className="checkout-heading span-2">Dados do comprador</h2>
       <Field
         id="name"
         label="Nome completo"

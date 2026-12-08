@@ -305,7 +305,7 @@ A grade da categoria ganha filtros em menu, troca entre lista e grade por ícone
 
 A home, o menu e o rodapé continuam com as duas linhas, Casa e Vestuário, sem submarca.
 
-O rodapé centraliza o logotipo, a assinatura e a linha Moda, casa e escolhas para viver bem. Instagram e Pinterest ficam abaixo, com endereços em `features/shell/social.js`. Um filete separa os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Outro filete separa o ano, à esquerda, de Privacidade, Termos e Cookies, à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
+O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O monograma fica à esquerda do ano, em tipo menor. No mesmo alinhamento ficam os ícones de Instagram e Pinterest, com endereços em `features/shell/social.js`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
 
 ## 4. Ficha
 

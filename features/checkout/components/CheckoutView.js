@@ -209,15 +209,16 @@ export function CheckoutView() {
       }}
       noValidate
     >
-      <div>
-        <Progress
-          step={step}
-          reached={reached}
-          onStep={(index) => {
-            setErrors({});
-            setStep(index);
-          }}
-        />
+      <Progress
+        step={step}
+        reached={reached}
+        onStep={(index) => {
+          setErrors({});
+          setStep(index);
+        }}
+      />
+      <div className="checkout-body">
+        <div className="checkout-main">
         {stepId === "buyer" ? (
           <BuyerStep buyer={checkout.buyer} errors={errors} onChange={(value) => patch("buyer", value)} />
         ) : null}
@@ -262,15 +263,14 @@ export function CheckoutView() {
             >
               Voltar
             </button>
-          ) : (
-            <span />
-          )}
+          ) : null}
           <button className="btn" type="submit" disabled={busy}>
             {status === "loading" ? "Concluindo" : step === STEP_IDS.length - 1 ? "Concluir" : "Continuar"}
           </button>
         </div>
+        </div>
+        <OrderSummary summary={summary} />
       </div>
-      <OrderSummary summary={summary} />
     </form>
   );
 }

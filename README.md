@@ -184,7 +184,7 @@ Tokens em `:root` de `app/globals.css`:
 
 A tipografia de tela é Jost (Google Fonts), alternativa prevista no manual enquanto a Futura PT não tem licença web. Jost não entra no desenho do monograma.
 
-O logotipo em `features/shell/components/Logo.js` tem três variantes: `principal` (rodapé), `horizontal` (cabeçalho) e `monogram`. O SVG é uma reconstrução. O vetor oficial ainda é pendência do manual.
+O logotipo em `features/shell/components/Logo.js` tem três variantes: `principal`, `horizontal` (cabeçalho) e `monogram` (rodapé). O SVG é uma reconstrução. O vetor oficial ainda é pendência do manual.
 
 Ícones de busca, conta, favoritos e sacola são função da loja, não elementos da marca. Cores de roupa (marinho, oliva, cinza e outras em `colorSwatches`) ficam fora da paleta institucional.
 
@@ -196,7 +196,7 @@ A home abre com um carrossel de quatro imagens que alterna casa e vestuário, de
 
 A busca é uma só, a do cabeçalho, em `features/search/components/SearchPanel.js`. Abre com a loja inteira à vista e vai estreitando a lista conforme a pessoa digita. O botão `Filtros` dela abre o mesmo modal da listagem, com ordenação, faixa de preço e categoria. `Ver em página` aparece quando há texto e leva a `/search`, que continua servindo para link e para ver em grade.
 
-O rodapé centraliza o logotipo, a assinatura e a linha Moda, casa e escolhas para viver bem., com Instagram e Pinterest logo abaixo. Os endereços ficam em `features/shell/social.js`. Um filete separa quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular os grupos ficam em duas colunas; a partir de 900 px, em quatro. Outro filete separa a base: o ano à esquerda e Privacidade, Termos e Cookies à direita. Cookies reabre o aviso.
+O rodapé tem quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular ficam em duas colunas; a partir de 900 px, em quatro. Um filete separa a base. Nela, o monograma fica à esquerda do ano, em tipo menor. No centro ficam os ícones de Instagram e Pinterest, com endereços em `features/shell/social.js`. À direita ficam Privacidade, Termos e Cookies. Cookies reabre o aviso.
 
 As cartas ficam em `features/content/letters.js`. A primeira entrada abre a de boas-vindas ou a de cadastro na home. A recuperação de senha mostra a carta no próprio formulário. Ao concluir o checkout, a tela mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada.
 

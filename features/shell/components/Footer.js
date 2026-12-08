@@ -48,34 +48,6 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <div className="footer-brand">
-          <Link href="/" aria-label="Darley Leal, início">
-            <Logo variant="principal" />
-          </Link>
-          <p className="footer-sign">Poucas coisas. Bem escolhidas.</p>
-          <p className="footer-lede">Moda, casa e escolhas para viver bem.</p>
-          <ul className="social">
-            {social.map((rede) => {
-              const Mark = marks[rede.id];
-              return (
-                <li key={rede.id}>
-                  <a
-                    className="icon-btn"
-                    href={rede.href}
-                    aria-label={rede.label}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Mark />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <hr className="footer-rule" />
-
         <nav className="footer-nav" aria-label="Rodapé">
           {groups.map((group) => (
             <div className="footer-col" key={group.label}>
@@ -92,7 +64,30 @@ export function Footer() {
         <hr className="footer-rule" />
 
         <div className="footer-base">
-          <p className="fine">© {new Date().getFullYear()} Darley Leal</p>
+          <p className="fine footer-copy">
+            <Link href="/" aria-label="Darley Leal, início">
+              <Logo variant="monogram" />
+            </Link>
+            <span>© {new Date().getFullYear()} Darley Leal</span>
+          </p>
+          <ul className="social">
+              {social.map((rede) => {
+                const Mark = marks[rede.id];
+                return (
+                  <li key={rede.id}>
+                    <a
+                      className="icon-btn"
+                      href={rede.href}
+                      aria-label={rede.label}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Mark />
+                    </a>
+                  </li>
+                );
+              })}
+          </ul>
           <nav className="footer-legal" aria-label="Informações legais">
             <Link href="/policies#privacy">Privacidade</Link>
             <Link href="/policies#terms">Termos</Link>

@@ -4,7 +4,7 @@ export const metadata = { title: "Seu pedido", robots: { index: false, follow: f
 
 export default function CheckoutPage() {
   return (
-    <div className="wrap page">
+    <div className="wrap page checkout-page">
       <header className="page-intro">
         <h1>Seu pedido</h1>
       </header>
