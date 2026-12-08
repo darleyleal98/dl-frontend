@@ -17,18 +17,32 @@ Não há biblioteca de componentes, estado global externo nem cliente de API. Ja
 
 Imagens em `public/images` são servidas sem otimização (`images.unoptimized` em `next.config.mjs`).
 
-## Comandos
+## Pré-requisitos
 
-Na pasta do projeto, com Node.js instalado:
+- [Node.js](https://nodejs.org/) (versão LTS).
+- npm, instalado com o Node.js.
+- Git.
+
+## Como executar
 
 ```bash
+git clone https://github.com/darleyleal98/dl-frontend.git
+cd dl-frontend
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # build de produção
-npm run start    # serve o build (rode build antes)
+npm run dev
 ```
 
-`npm run dev` recompila ao salvar. Sacola e favoritos persistem no navegador entre recarregamentos.
+Abra `http://localhost:3000`. O Next.js recompila ao salvar. Sacola e favoritos persistem no navegador entre recarregamentos.
+
+## Scripts
+
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run build` | Gera a versão de produção. |
+| `npm run start` | Serve o build. Rode `npm run build` antes. |
+
+A pasta do repositório está descrita em Arquitetura do frontend, abaixo. `app/` fica na raiz, o CSS em `app/globals.css` e a configuração em `next.config.mjs`.
 
 Os documentos de `docs/` viram PDF e DOCX em `~/Downloads/dl`, com Python 3, `python-docx` e Google Chrome instalados:
 
