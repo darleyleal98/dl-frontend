@@ -263,7 +263,7 @@ Vela sob demanda, 180 g, cinco dias de feitura:
 
 ## 7. Carga inicial
 
-As 14 peças demonstrativas de `features/catalog/data.js` viram `api/seed/catalog.json` e entram por migração de carga. Conferir variantes, saldo e o fato de o preço comparado do lançamento permanecer nulo. Depois da conferência, o arquivo JavaScript deixa de alimentar a loja.
+As 14 peças demonstrativas de `features/catalog/data.ts` viram `api/seed/catalog.json` e entram por migração de carga. Conferir variantes, saldo e o fato de o preço comparado do lançamento permanecer nulo. Depois da conferência, o arquivo TypeScript deixa de alimentar a loja.
 """,
     ),
     "frontend": (
@@ -275,25 +275,25 @@ Status: vitrine demonstrativa pronta, organizada por funcionalidade. Conta real 
 
 ## 1. O que já está no ar
 
-CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Funções em `features/*/actions.js` validam busca, contato, conta e o checkout no navegador. O teste público é a exportação estática em `https://darleyleal98.github.io/dl-frontend/`.
+CSS próprio, catálogo em `features/catalog/data.ts`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Funções em `features/*/actions.ts` validam busca, contato, conta e o checkout no navegador. O teste público é a exportação estática em `https://darleyleal98.github.io/dl-frontend/`.
 
 | Caminho | Função hoje |
 |---|---|
 | `app/` | Rotas, metadados, loading, erro e 404 |
-| `features/shell/providers.js` | Sacola e favoritos |
-| `features/catalog/queries.js` | Única leitura do catálogo |
-| `shared/format.js` | Preço, estoque e totais |
+| `features/shell/providers.tsx` | Sacola e favoritos |
+| `features/catalog/queries.ts` | Única leitura do catálogo |
+| `shared/format.ts` | Preço, estoque e totais |
 | `public/images/` | Fotos locais |
 
 Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/curation`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
 
-No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`. `/account` pede e-mail e senha e oferece Google, Outlook ou Apple. A senha não é gravada. A entrada válida abre a home. A primeira entrada mostra a carta de boas-vindas ou de cadastro. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. `dl-conta` guarda e-mail e, quando houver, provedor e nome. A conta não autentica. O contato não envia. O checkout tem quatro etapas: comprador, endereço, entrega e pagamento. O frete do resumo entra depois da modalidade. A cotação local é Padrão, R$ 32,00, 5 dias, somados à feitura. O pagamento só parte quando `serviceRoutes.payment` está preenchido; a confirmação então mostra o código Pix ou o boleto devolvido. A tela final mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha traz detalhes e características. Cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
+No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`. `/account` pede e-mail e senha e oferece Google, Outlook ou Apple. A senha não é gravada. A entrada válida abre a home. O primeiro cadastro mostra a carta de confirmação. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. `dl-conta` guarda e-mail e, quando houver, provedor e nome. A conta não autentica. O contato não envia. O checkout tem quatro etapas: comprador, endereço, entrega e pagamento. O frete do resumo entra depois da modalidade. A cotação local é Padrão, R$ 32,00, 5 dias, somados à feitura. O pagamento só parte quando `serviceRoutes.payment` está preenchido; a confirmação então mostra o código Pix ou o boleto devolvido. A tela final mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha traz detalhes e características. Cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
 
 ## 2. Marca na tela
 
 Paleta: Ivory `#F3EBDD`, Sand `#D9C6AB`, Espresso `#3C3028`, Walnut `#795B43`, Camel `#B58C65`. Camel é ponto, filete e foco. Nunca texto corrido.
 
-Tipografia de tela: Jost, no lugar da Futura PT, até existir licença web. Jost não redesenha o monograma. O SVG de `features/shell/components/Logo.js` é reconstrução. O vetor oficial continua pendente.
+Tipografia de tela: Jost, no lugar da Futura PT, até existir licença web. Jost não redesenha o monograma. O SVG de `features/shell/components/Logo.tsx` é reconstrução. O vetor oficial continua pendente.
 
 Voz: português, frase curta, sem exclamação, sem superlativo, sem emoji. Unidades com espaço: `150 ml`, `180 g`.
 
@@ -305,7 +305,7 @@ A grade da categoria ganha filtros em menu, troca entre lista e grade por ícone
 
 A home, o menu e o rodapé continuam com as duas linhas, Casa e Vestuário, sem submarca.
 
-O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.js`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
+O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.ts`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
 
 ## 4. Ficha
 
@@ -323,7 +323,7 @@ A pessoa navega sem conta. A sacola guarda `variant_id` e quantidade neste naveg
 
 O checkout pede entrada com Google, Apple ou Microsoft antes de criar o pedido. Não há senha. Não há compra de visitante. O formulário pede endereço. O frete vem da faixa cadastrada para a UF. A peça sob demanda mostra o prazo antes do envio.
 
-O cliente de pedido, frete e pagamento ainda não existe. `features/catalog/queries.js` troca o miolo pela API e as páginas permanecem. O navegador não envia preço. Campos de número de cartão saem da tela. O cartão fica no SDK do gateway.
+O cliente de pedido, frete e pagamento ainda não existe. `features/catalog/queries.ts` troca o miolo pela API e as páginas permanecem. O navegador não envia preço. Campos de número de cartão saem da tela. O cartão fica no SDK do gateway.
 
 Parcelamento, se o gateway oferecer, é uma linha factual. Sem selo.
 
@@ -336,7 +336,7 @@ O painel `/admin` usa os mesmos tokens. Sem gráfico decorativo. Admin altera pr
 ## 7. Ordem no frontend
 
 1. Separar `id` e `slug`. Incluir lista, grade, filtros em menu, ordenação e as duas abas. Feito.
-2. Quando a API de catálogo existir, trocar `features/catalog/queries.js`.
+2. Quando a API de catálogo existir, trocar `features/catalog/queries.ts`.
 3. Quando a conta existir, o checkout exige Google, Apple ou Microsoft.
 4. Quando o pedido existir, a confirmação sobrevive a um recarregamento e fica ligada à conta.
 5. Quando o gateway existir, Pix, boleto e cartão substituem o formulário ilustrativo.

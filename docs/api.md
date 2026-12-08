@@ -1,6 +1,6 @@
 # Contratos de API
 
-Interface HTTP da loja Darley Leal, servida por FastAPI. Acompanha `arquitetura.md` e `modelo-de-dados.md`. Os caminhos podem ser ajustados na implementação, desde que o frontend consuma a API por um único cliente, dentro de `features/catalog/queries.js`.
+Interface HTTP da loja Darley Leal, servida por FastAPI. Acompanha `arquitetura.md` e `modelo-de-dados.md`. Os caminhos podem ser ajustados na implementação, desde que o frontend consuma a API por um único cliente, dentro de `features/catalog/queries.ts`.
 
 ## 1. Convenções
 

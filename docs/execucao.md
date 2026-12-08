@@ -10,7 +10,7 @@ Objetivo: a sacola operar por `id` independente do `slug` e a vitrine ter a leit
 
 Passos:
 
-1. `features/catalog/queries.js` expõe busca por `id`, distinta de `getProduct(slug)`.
+1. `features/catalog/queries.ts` expõe busca por `id`, distinta de `getProduct(slug)`.
 2. `useStore()` resolve sacola e favorito por `id`.
 3. URLs públicas usam `slug`.
 4. A listagem tem filtros em menu, alternância entre grade e lista por ícone, e ordenação por destaque, mais vendidos, menor preço, maior preço e nome.
@@ -47,12 +47,12 @@ Objetivo: a vitrine ler do PostgreSQL o mesmo conteúdo que hoje lê do arquivo 
 Passos:
 
 1. Migrar as tabelas de catálogo descritas em `modelo-de-dados.md`.
-2. Exportar `features/catalog/data.js` para `api/seed/catalog.json` e implementar a carga inicial, conferindo as 14 peças, variantes e saldos.
+2. Exportar `features/catalog/data.ts` para `api/seed/catalog.json` e implementar a carga inicial, conferindo as 14 peças, variantes e saldos.
 3. Implementar as rotas públicas de catálogo de `api.md`. Produto não publicado responde 404.
 4. Calcular o preço de vitrine pelo menor preço de variante comprável.
-5. Trocar o corpo de `features/catalog/queries.js` para consumir a API, preservando as assinaturas. Páginas e componentes não mudam.
+5. Trocar o corpo de `features/catalog/queries.ts` para consumir a API, preservando as assinaturas. Páginas e componentes não mudam.
 6. Em homologação e produção, ausência da API é erro visível; não há catálogo de reserva no navegador.
-7. Depois da conferência de home, quatro categorias, uma vela, uma peça com matriz de cor e tamanho e a busca, `features/catalog/data.js` deixa de alimentar a aplicação.
+7. Depois da conferência de home, quatro categorias, uma vela, uma peça com matriz de cor e tamanho e a busca, `features/catalog/data.ts` deixa de alimentar a aplicação.
 
 Fora da etapa: edição pelo painel, pedido, pagamento.
 

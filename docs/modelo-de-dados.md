@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Esquema PostgreSQL da loja Darley Leal. Acompanha `arquitetura.md` e `api.md`. O modelo reproduz o catálogo que existe em `features/catalog/data.js`: produto com variantes, ficha variável por categoria e dois modos de estoque.
+Esquema PostgreSQL da loja Darley Leal. Acompanha `arquitetura.md` e `api.md`. O modelo reproduz o catálogo que existe em `features/catalog/data.ts`: produto com variantes, ficha variável por categoria e dois modos de estoque.
 
 ## 1. Convenções
 

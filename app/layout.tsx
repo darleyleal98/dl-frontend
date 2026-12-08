@@ -1,0 +1,47 @@
+import type { ReactNode } from "react";
+import "./globals.css";
+import { Jost } from "next/font/google";
+import { CookieNotice } from "@/features/shell/components/CookieNotice";
+import { Footer } from "@/features/shell/components/Footer";
+import { Header } from "@/features/shell/components/Header";
+import { Providers } from "@/features/shell/providers";
+
+const jost = Jost({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-jost",
+});
+
+export const metadata = {
+  title: {
+    default: "Darley Leal",
+    template: "%s — Darley Leal",
+  },
+  description: "Poucas coisas. Bem escolhidas. Casa, vestir e as escolhas do cotidiano.",
+  applicationName: "Darley Leal",
+};
+
+export const viewport = {
+  themeColor: "#F3EBDD",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="pt-BR" className={jost.variable}>
+      <body>
+        <Providers>
+          <a className="skip" href="#conteudo">
+            Ir ao conteúdo
+          </a>
+          <CookieNotice />
+          <Header />
+          <main id="conteudo">{children}</main>
+          <Footer />
+        </Providers>
+      </body>
+    </html>
+  );
+}
