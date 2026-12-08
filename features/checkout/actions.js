@@ -1,5 +1,3 @@
-"use server";
-
 import { canBuy, getProductById, isOnDemand } from "@/features/catalog/queries";
 import { quoteShipping } from "@/features/checkout/services";
 import { validateAddress, validateBuyer, validateDelivery, validatePaymentMethod } from "@/features/checkout/validate";

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { searchAction } from "@/features/search/actions";
+import { searchPath } from "@/features/search/actions";
+import { asset } from "@/shared/asset";
 import { FilterSheet } from "@/features/catalog/components/FilterSheet";
 import { IconSort } from "@/features/shell/components/Icons";
 import {
@@ -16,6 +18,7 @@ import {
 import { formatPrice } from "@/shared/format";
 
 export function SearchPanel() {
+  const router = useRouter();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState("destaque");
   const [selected, setSelected] = useState({});
@@ -71,7 +74,14 @@ export function SearchPanel() {
 
   return (
     <div id="busca" className="search-overlay" role="dialog" aria-label="Busca">
-      <form className="search-form" id="busca-form" action={searchAction}>
+      <form
+        className="search-form"
+        id="busca-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          router.push(searchPath(term));
+        }}
+      >
         <label className="field">
           <span>Nome ou categoria</span>
           <input
@@ -129,7 +139,7 @@ export function SearchPanel() {
           {results.map((product) => (
             <li key={product.id}>
               <Link href={`/product/${product.slug}`}>
-                <img src={product.images[0].src} alt="" />
+                <img src={asset(product.images[0].src)} alt="" />
                 <span>
                   <span className="suggest-name">{product.name}</span>
                   <span className="suggest-meta">

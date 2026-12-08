@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { CookieLink } from "@/features/shell/components/CookieLink";
-import { IconInstagram, IconPinterest } from "@/features/shell/components/Icons";
+import { IconInstagram } from "@/features/shell/components/Icons";
 import { Logo } from "@/features/shell/components/Logo";
 import { getCategories } from "@/features/catalog/queries";
 import { social } from "@/features/shell/social";
 
-const marks = { instagram: IconInstagram, pinterest: IconPinterest };
+const marks = { instagram: IconInstagram };
 
 export function Footer() {
   const categories = getCategories();
@@ -64,13 +64,8 @@ export function Footer() {
         <hr className="footer-rule" />
 
         <div className="footer-base">
-          <p className="fine footer-copy">
-            <Link href="/" aria-label="Darley Leal, início">
-              <Logo variant="monogram" />
-            </Link>
-            <span>© {new Date().getFullYear()} Darley Leal</span>
-          </p>
-          <ul className="social">
+          <div className="fine footer-copy">
+            <ul className="social">
               {social.map((rede) => {
                 const Mark = marks[rede.id];
                 return (
@@ -87,7 +82,12 @@ export function Footer() {
                   </li>
                 );
               })}
-          </ul>
+            </ul>
+            <Link href="/" aria-label="Darley Leal, início">
+              <Logo variant="monogram" />
+            </Link>
+            <span>© {new Date().getFullYear()} Darley Leal</span>
+          </div>
           <nav className="footer-legal" aria-label="Informações legais">
             <Link href="/policies#privacy">Privacidade</Link>
             <Link href="/policies#terms">Termos</Link>

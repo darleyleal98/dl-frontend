@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { heroSlides } from "@/features/home/slides";
 import { IconArrow } from "@/features/shell/components/Icons";
+import { asset } from "@/shared/asset";
 
 const INTERVAL = 6000;
 const SWIPE = 40;
@@ -60,7 +61,7 @@ export function HeroCarousel() {
               aria-hidden={!active}
               tabIndex={active ? undefined : -1}
             >
-              <img src={slide.image} alt={slide.alt} />
+              <img src={asset(slide.image)} alt={slide.alt} />
             </Link>
           );
         })}

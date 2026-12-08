@@ -34,6 +34,7 @@ features/contact/          mensagem local
 features/content/          políticas e cartas da marca
 features/shell/            cabeçalho, rodapé, aviso de cookies, logotipo, ícones, providers
 shared/format.js           preço, estoque, totais, amostras de cor
+shared/asset.js            prefixo das fotos na exportação estática
 public/images/             fotografias do catálogo
 ```
 
@@ -43,9 +44,9 @@ Classificação dos módulos:
 |---|---|---|
 | Server Component | páginas em `app/` | leitura de catálogo e composição de tela |
 | Client Component | `features/*/components` com `"use client"` | interação, estado de sessão, `localStorage` |
-| Server Action | `features/*/actions.js` com `"use server"` | validação que não pode confiar no navegador |
+| Validação | `features/*/actions.js` | busca, contato, conta e checkout, executados no navegador |
 
-Ações existentes: `searchAction` (redireciona para `/search?q=`), `registerMessage`, `saveAccount` e `registerOrder`. `saveAccount` valida e-mail e senha, aceita `provider` opcional em `google`, `outlook` ou `apple` e devolve papel `cliente`. A tela grava `dl-conta` e abre `/`. A senha não entra na resposta nem em `dl-conta`. Não abre sessão no provedor. `registerOrder` valida comprador, endereço, entrega e a forma de pagamento, relê cada variante por `id`, recota o frete, ignora preço vindo do cliente, limita quantidade ao saldo no modo unidade e não recebe nem devolve dado de cartão.
+Funções existentes: `searchPath` (abre `/search?q=`), `registerMessage`, `saveAccount` e `registerOrder`. `saveAccount` valida e-mail e senha, aceita `provider` opcional em `google`, `outlook` ou `apple` e devolve papel `cliente`. A tela grava `dl-conta` e abre `/`. A senha não entra na resposta nem em `dl-conta`. Não abre sessão no provedor. `registerOrder` valida comprador, endereço, entrega e a forma de pagamento, relê cada variante por `id`, recota o frete, ignora preço vindo do cliente, limita quantidade ao saldo no modo unidade e não recebe nem devolve dado de cartão.
 
 O estado do checkout fica num objeto com `buyer`, `address`, `delivery` e `payment`. O resumo é derivado em `summary.js`. Máscaras ficam em `masks.js`. Regras ficam em `validate.js`. `services.js` concentra CEP, cotação e pagamento em `serviceRoutes`. `postalCode` é um modelo de URL. `shipping` vazio usa a cotação local: modalidade Padrão, R$ 32,00, 5 dias, somados a `leadDays`. `payment` vazio faz `submitPayment` retornar `null`. Com a rota preenchida, o corpo enviado traz `method` e, no cartão, `card`. A resposta usada na tela é `{ method, code, line, url }`. A tela percorre comprador, endereço, entrega e pagamento e conserva os campos ao voltar.
 

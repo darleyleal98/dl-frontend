@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
-import { Letter } from "@/features/content/components/Letter";
-import { letters } from "@/features/content/letters";
 import { HeroCarousel } from "@/features/home/components/HeroCarousel";
+import { HomeLetter } from "@/features/home/components/HomeLetter";
 import { getCategories, getFeatured } from "@/features/catalog/queries";
+import { asset } from "@/shared/asset";
 
 const lines = [
   {
@@ -22,20 +23,15 @@ const lines = [
   },
 ];
 
-export default async function HomePage({ searchParams }) {
-  const params = await searchParams;
-  const carta = params?.carta;
-  const letter = carta === "welcome" || carta === "registration" ? letters[carta] : null;
+export default function HomePage() {
   const categories = getCategories();
   const featured = getFeatured();
 
   return (
     <>
-      {letter ? (
-        <div className="wrap">
-          <Letter letter={letter} />
-        </div>
-      ) : null}
+      <Suspense fallback={null}>
+        <HomeLetter />
+      </Suspense>
       <section className="hero wrap">
         <HeroCarousel />
         <div className="hero-copy">
@@ -52,7 +48,7 @@ export default async function HomePage({ searchParams }) {
           <div className="line-grid">
             {lines.map((line) => (
               <Link className="category-card" key={line.href} href={line.href}>
-                <img src={line.image} alt={line.alt} />
+                <img src={asset(line.image)} alt={line.alt} />
                 <h2>{line.name}</h2>
                 <p>{line.text}</p>
               </Link>
@@ -68,7 +64,7 @@ export default async function HomePage({ searchParams }) {
         <div className="category-grid">
           {categories.map((category) => (
             <Link className="category-card" key={category.slug} href={`/category/${category.slug}`}>
-              <img src={category.image} alt={category.imageAlt} />
+              <img src={asset(category.image)} alt={category.imageAlt} />
               <p className="kicker">{category.eyebrow}</p>
               <h3>{category.nav}</h3>
             </Link>
@@ -97,9 +93,9 @@ export default async function HomePage({ searchParams }) {
       <section className="band">
         <div className="wrap editorial">
           <div className="life-row">
-            <img src="/images/hero-casa.jpg" alt="Vela em vidro sobre linho, com luz natural lateral" />
-            <img src="/images/bandeja.jpg" alt="Bandeja de nogueira sobre pedra clara" />
-            <img src="/images/santal.jpg" alt="Difusor de vidro com varetas, sobre linho" />
+            <img src={asset("/images/hero-casa.jpg")} alt="Vela em vidro sobre linho, com luz natural lateral" />
+            <img src={asset("/images/bandeja.jpg")} alt="Bandeja de nogueira sobre pedra clara" />
+            <img src={asset("/images/santal.jpg")} alt="Difusor de vidro com varetas, sobre linho" />
           </div>
           <h2>O cotidiano merece atenção.</h2>
           <p className="lede">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IconHeart } from "@/features/shell/components/Icons";
 import { useStore } from "@/features/shell/providers";
 import { entryVariant } from "@/features/catalog/queries";
+import { asset } from "@/shared/asset";
 import { formatPrice } from "@/shared/format";
 
 export function ProductCard({ product }) {
@@ -25,7 +26,7 @@ export function ProductCard({ product }) {
       </button>
       <Link href={`/product/${product.slug}`}>
         <div className="card-media">
-          <img src={product.images[0].src} alt={product.images[0].alt} />
+          <img src={asset(product.images[0].src)} alt={product.images[0].alt} />
         </div>
         <div className="card-copy">
           <p className="card-descriptor">{product.descriptor}</p>

@@ -6,6 +6,7 @@ import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { IconChevron, IconHeart } from "@/features/shell/components/Icons";
 import { useStore } from "@/features/shell/providers";
 import { canBuy, getCategory, isOnDemand } from "@/features/catalog/queries";
+import { asset } from "@/shared/asset";
 import { availabilityLabel, colorSwatches, formatPrice, variantLabel } from "@/shared/format";
 
 function findVariant(product, options) {
@@ -85,7 +86,7 @@ export function ProductDetail({ product, related }) {
       <article className="product">
         <div className="gallery">
           <div className="gallery-main">
-            <img src={product.images[image].src} alt={product.images[image].alt} />
+            <img src={asset(product.images[image].src)} alt={product.images[image].alt} />
           </div>
           {product.images.length > 1 ? (
             <div className="thumbs">
@@ -98,7 +99,7 @@ export function ProductDetail({ product, related }) {
                   aria-label={`Imagem ${index + 1} de ${product.name}`}
                   aria-current={index === image ? "true" : undefined}
                 >
-                  <img src={item.src} alt="" />
+                  <img src={asset(item.src)} alt="" />
                 </button>
               ))}
             </div>

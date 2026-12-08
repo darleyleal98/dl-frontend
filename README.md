@@ -44,6 +44,8 @@ Abra `http://localhost:3000`. O Next.js recompila ao salvar. Sacola e favoritos 
 
 A pasta do repositório está descrita em Arquitetura do frontend, abaixo. `app/` fica na raiz, o CSS em `app/globals.css` e a configuração em `next.config.mjs`.
 
+O teste público fica em `https://darleyleal98.github.io/dl-frontend/`. O workflow `.github/workflows/pages.yml` exporta o site estático com `NEXT_PUBLIC_BASE_PATH=/dl-frontend`. Na máquina, `npm run dev` e `npm run build` seguem na raiz, sem esse prefixo. A origem do Pages neste repositório é GitHub Actions.
+
 Os documentos de `docs/` viram PDF e DOCX em `~/Downloads/dl`, com Python 3, `python-docx` e Google Chrome instalados:
 
 ```bash
@@ -101,14 +103,15 @@ features/contact/            mensagem local
 features/content/            políticas e cartas da marca
 features/shell/              cabeçalho, rodapé, aviso de cookies, logotipo, ícones e useStore
 shared/format.js             preço, estoque, totais e amostras de cor
+shared/asset.js              prefixo das fotos na exportação estática
 public/images/               fotografias do catálogo
 ```
 
-Página em `app/` é Server Component. Interação (sacola, favoritos, filtros, abas, formulários) é Client Component. Validação que não pode confiar no navegador é Server Action:
+Página em `app/` é Server Component. Interação (sacola, favoritos, filtros, abas, formulários) é Client Component. Busca, contato, conta e checkout validam no navegador:
 
-| Ação | Arquivo | O que faz |
+| Função | Arquivo | O que faz |
 |---|---|---|
-| `searchAction` | `features/search/actions.js` | Redireciona para `/search?q=` |
+| `searchPath` | `features/search/actions.js` | Abre `/search?q=` |
 | `registerMessage` | `features/contact/actions.js` | Valida nome, e-mail e mensagem |
 | `saveAccount` | `features/account/actions.js` | Valida e-mail e senha. A senha não é gravada |
 | `registerOrder` | `features/checkout/actions.js` | Valida comprador, endereço, entrega e forma de pagamento, recota o frete e ignora preço vindo do cliente |
@@ -210,7 +213,7 @@ A home abre com um carrossel de quatro imagens que alterna casa e vestuário, de
 
 A busca é uma só, a do cabeçalho, em `features/search/components/SearchPanel.js`. Abre com a loja inteira à vista e vai estreitando a lista conforme a pessoa digita. O botão `Filtros` dela abre o mesmo modal da listagem, com ordenação, faixa de preço e categoria. `Ver em página` aparece quando há texto e leva a `/search`, que continua servindo para link e para ver em grade.
 
-O rodapé tem quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular ficam em duas colunas; a partir de 900 px, em quatro. Um filete separa a base. Nela, o monograma fica à esquerda do ano, em tipo menor. No centro ficam os ícones de Instagram e Pinterest, com endereços em `features/shell/social.js`. À direita ficam Privacidade, Termos e Cookies. Cookies reabre o aviso.
+O rodapé tem quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular ficam em duas colunas; a partir de 900 px, em quatro. Um filete separa a base. Nela, o ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.js`. À direita ficam Privacidade, Termos e Cookies. Cookies reabre o aviso.
 
 As cartas ficam em `features/content/letters.js`. A primeira entrada abre a de boas-vindas ou a de cadastro na home. A recuperação de senha mostra a carta no próprio formulário. Ao concluir o checkout, a tela mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada.
 

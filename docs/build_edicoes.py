@@ -275,7 +275,7 @@ Status: vitrine demonstrativa pronta, organizada por funcionalidade. Conta real 
 
 ## 1. O que já está no ar
 
-CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Server Actions validam busca, contato, conta e o checkout.
+CSS próprio, catálogo em `features/catalog/data.js`, 14 peças demonstrativas, preço em centavos, frete ilustrativo de R$ 32,00. `app/` só declara a rota. `features/` guarda a função. Funções em `features/*/actions.js` validam busca, contato, conta e o checkout no navegador. O teste público é a exportação estática em `https://darleyleal98.github.io/dl-frontend/`.
 
 | Caminho | Função hoje |
 |---|---|
@@ -305,7 +305,7 @@ A grade da categoria ganha filtros em menu, troca entre lista e grade por ícone
 
 A home, o menu e o rodapé continuam com as duas linhas, Casa e Vestuário, sem submarca.
 
-O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O monograma fica à esquerda do ano, em tipo menor. No mesmo alinhamento ficam os ícones de Instagram e Pinterest, com endereços em `features/shell/social.js`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
+O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.js`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
 
 ## 4. Ficha
 

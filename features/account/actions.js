@@ -1,5 +1,3 @@
-"use server";
-
 import { entries } from "@/features/account/entries";
 
 const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

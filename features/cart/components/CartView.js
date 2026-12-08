@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { isOnDemand } from "@/features/catalog/queries";
 import { useStore } from "@/features/shell/providers";
+import { asset } from "@/shared/asset";
 import { formatPrice, totals, variantLabel } from "@/shared/format";
 
 export function CartView() {
@@ -30,7 +31,7 @@ export function CartView() {
       <div>
         {cart.map((line) => (
           <article className="cart-line" key={`${line.productId}-${line.variantId}`}>
-            <img src={line.product.images[0].src} alt="" />
+            <img src={asset(line.product.images[0].src)} alt="" />
             <div>
               <p className="card-descriptor">{line.product.descriptor}</p>
               <h2 className="card-name" style={{ paddingLeft: 0 }}>

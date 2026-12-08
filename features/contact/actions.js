@@ -1,5 +1,3 @@
-"use server";
-
 const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function registerMessage(_state, formData) {

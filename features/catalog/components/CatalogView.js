@@ -5,6 +5,7 @@ import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { FilterSheet } from "@/features/catalog/components/FilterSheet";
 import { IconGrid, IconList, IconSort } from "@/features/shell/components/Icons";
 import { facetOptions, filterProducts, sortProducts } from "@/features/catalog/queries";
+import { asset } from "@/shared/asset";
 
 export function CatalogView({ category, products }) {
   const [sort, setSort] = useState("destaque");
@@ -102,7 +103,7 @@ export function CatalogView({ category, products }) {
         <p className="lede">{category.description}</p>
         {category.sign ? <p>{category.sign}</p> : null}
       </header>
-      <img className="banner" src={category.image} alt={category.imageAlt} />
+      <img className="banner" src={asset(category.image)} alt={category.imageAlt} />
 
       <div className="catalog">
         <div className="catalog-bar">

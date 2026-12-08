@@ -957,9 +957,12 @@ legend { padding: 0; margin-bottom: 0.35rem; color: var(--walnut); }
 body[data-screen="login"] .header-tools > *,
 body[data-screen="login"] .site-footer { display: none; }
 body[data-screen="login"] .desk-nav,
-body[data-screen="login"] .mobile-nav a[href="/house"],
-body[data-screen="login"] .mobile-nav a[href="/category/vestuario"],
-body[data-screen="login"] .mobile-nav a[href="/about"],
+body[data-screen="login"] .mobile-nav a[href$="/house"],
+body[data-screen="login"] .mobile-nav a[href$="/house/"],
+body[data-screen="login"] .mobile-nav a[href$="/category/vestuario"],
+body[data-screen="login"] .mobile-nav a[href$="/category/vestuario/"],
+body[data-screen="login"] .mobile-nav a[href$="/about"],
+body[data-screen="login"] .mobile-nav a[href$="/about/"],
 body[data-screen="login"] .mobile-nav .mobile-sub { display: none; }
 .login .field input::placeholder { color: var(--walnut); }
 .login .field input:focus { border-color: var(--espresso); }
@@ -1039,7 +1042,7 @@ body[data-screen="login"] .mobile-nav .mobile-sub { display: none; }
 }
 .social {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 0.15rem;
   margin: 0;
   padding: 0;
