@@ -3,6 +3,9 @@ node_modules
 out
 *.tsbuildinfo
 .DS_Store
+.env
+.env.local
+.env.*.local
 docs/*.pdf
 docs/*.docx
 docs/__pycache__
