@@ -9,8 +9,8 @@ const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export type AccountResult =
   | { ok: false; error: string }
   | { ok: true; account: StoredAccount; intent?: "login" | "register" }
-  | { ok: true; forgot: true; message: string; reset_token?: string | null }
-  | { ok: true; reset: true; message: string };
+  | { ok: true; forgot: true }
+  | { ok: true; reset: true };
 
 function mapError(error: unknown): string {
   return friendlyAccountError(error);
@@ -28,13 +28,8 @@ export async function saveAccount(_state: unknown, formData: FormData): Promise<
   if (intent === "forgot") {
     if (!emailRe.test(mail)) return { ok: false, error: "Informe um e-mail válido." };
     try {
-      const result = await forgotPassword(mail);
-      return {
-        ok: true,
-        forgot: true,
-        message: result.message,
-        reset_token: result.reset_token,
-      };
+      await forgotPassword(mail);
+      return { ok: true, forgot: true };
     } catch (error) {
       return { ok: false, error: mapError(error) };
     }
@@ -46,8 +41,8 @@ export async function saveAccount(_state: unknown, formData: FormData): Promise<
       return { ok: false, error: "A senha deve ter entre 6 e 20 caracteres." };
     }
     try {
-      const result = await resetPassword(resetToken, senha);
-      return { ok: true, reset: true, message: result.message };
+      await resetPassword(resetToken, senha);
+      return { ok: true, reset: true };
     } catch (error) {
       return { ok: false, error: mapError(error) };
     }

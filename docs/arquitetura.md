@@ -66,7 +66,7 @@ Estado no navegador:
 | `dl-mensagens` | até 20 mensagens de contato |
 | `dl-cookies` | `{ medicao, em }` |
 
-Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies do rodapé. O primeiro cadastro mostra na home a carta de confirmação. Recuperação de senha, pedido, entrega e agradecimento aparecem na própria tela. Nenhuma carta é enviada. A conta autentica via API (`/auth/login`, `/auth/register`, `/auth/firebase`) e grava tokens em `dl-tokens`. O contato ainda não envia. O pagamento só parte quando `serviceRoutes.payment` está preenchido.
+Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies do rodapé. O primeiro cadastro mostra na home a carta de confirmação. Pedido, entrega e agradecimento aparecem na própria tela. Nenhuma carta é enviada. A conta autentica via API (`/auth/login`, `/auth/register`, `/auth/firebase`, `/auth/forgot-password`, `/auth/reset-password`) e grava tokens em `dl-tokens`. O contato ainda não envia. O pagamento só parte quando `serviceRoutes.payment` está preenchido.
 
 ## 3. Invariantes
 

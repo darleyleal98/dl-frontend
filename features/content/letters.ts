@@ -17,14 +17,6 @@ export const letters = {
     title: "O caminho da sua escolha.",
     paragraphs: ["O prazo segue a modalidade escolhida."],
   },
-  password: {
-    kicker: "Recuperação de senha",
-    title: "Para voltar à sua conta.",
-    paragraphs: [
-      "O pedido de nova senha fica neste navegador.",
-      "A senha atual não é enviada nem guardada.",
-    ],
-  },
   thanks: {
     kicker: "Mensagem de agradecimento",
     title: "Obrigado pela sua escolha.",

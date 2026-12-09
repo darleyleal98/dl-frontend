@@ -1014,8 +1014,10 @@ legend { padding: 0; margin-bottom: 0.35rem; color: var(--walnut); }
   height: 1px;
   background: var(--line);
 }
+body[data-screen="login"] .menu-toggle,
 body[data-screen="login"] .header-tools > *,
-body[data-screen="login"] .site-footer { display: none; }
+body[data-screen="login"] .site-footer,
+body[data-screen="login"] .mobile-nav { display: none; }
 body[data-screen="login"] .desk-nav,
 body[data-screen="login"] .mobile-nav a[href$="/house"],
 body[data-screen="login"] .mobile-nav a[href$="/house/"],

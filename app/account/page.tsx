@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AccountView } from "@/features/account/components/AccountView";
 
 export const metadata = { title: "Conta" };
@@ -5,7 +6,9 @@ export const metadata = { title: "Conta" };
 export default function AccountPage() {
   return (
     <div className="wrap page">
-      <AccountView />
+      <Suspense fallback={<p className="loading-state">Carregando</p>}>
+        <AccountView />
+      </Suspense>
     </div>
   );
 }

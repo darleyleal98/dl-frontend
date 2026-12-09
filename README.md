@@ -215,7 +215,7 @@ A busca é uma só, a do cabeçalho, em `features/search/components/SearchPanel.
 
 O rodapé tem quatro grupos: Explorar, Minha conta, A marca e Atendimento. No celular ficam em duas colunas; a partir de 900 px, em quatro. Um filete separa a base. Nela, o ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.ts`. À direita ficam Privacidade, Termos e Cookies. Cookies reabre o aviso.
 
-As cartas ficam em `features/content/letters.ts`. O primeiro cadastro abre a confirmação na home. A recuperação de senha mostra a carta no próprio formulário. Ao concluir o checkout, a tela mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada.
+As cartas ficam em `features/content/letters.ts`. O primeiro cadastro abre a confirmação na home. A recuperação de senha chama `POST /auth/forgot-password` e confirma por diálogo; o link do e-mail abre `/account?token=` para `POST /auth/reset-password`. Ao concluir o checkout, a tela mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada.
 
 O aviso de cookies abre no primeiro login, quando ainda não há escolha em `dl-cookies`, e pelo link Cookies do rodapé. É uma faixa fixa no pé da tela, em espresso sobre marfim, com `Continuar sem aceitar`, `Preferências` e `Aceitar`. Em preferências, os necessários ficam marcados e travados; a medição de uso é opcional. A escolha vai para `dl-cookies` e o aviso não volta sozinho.
 

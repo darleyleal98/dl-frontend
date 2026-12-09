@@ -1,15 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ChangeEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { saveAccount } from "@/features/account/actions";
 import { logoutRemote } from "@/features/account/api";
 import { entries, entryLabel } from "@/features/account/entries";
 import { friendlyAccountError } from "@/features/account/errors";
 import { loginWithGoogle, logoutFirebase } from "@/features/account/google";
 import { openCookieNotice, readCookieChoice } from "@/features/shell/cookies";
-import { Letter } from "@/features/content/components/Letter";
-import { letters } from "@/features/content/letters";
 import { DlDialog } from "@/features/shell/components/DlDialog";
 import { IconEye, IconGoogle } from "@/features/shell/components/Icons";
 import { clearSession, readAccount, type StoredAccount } from "@/shared/api/storage";
@@ -63,36 +61,45 @@ export function AccountView() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [resetToken, setResetToken] = useState("");
-  const [notice, setNotice] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   const [dialog, setDialog] = useState<{ title: string; message: string } | null>(null);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [state, action, pending] = useActionState(saveAccount, null);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const googleEnabled = isFirebaseWebConfigured();
 
   useEffect(() => {
     setAccount(readAccount());
+    const token = searchParams.get("token")?.trim() || "";
+    if (token) {
+      setResetToken(token);
+      setMode("redefinir");
+    }
     setReady(true);
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!state?.ok) return;
 
     if ("forgot" in state && state.forgot) {
-      setNotice(true);
-      if (state.reset_token) {
-        setResetToken(state.reset_token);
-        setMode("redefinir");
-        setSenha("");
-      }
+      setDialog({
+        title: "Recuperação de senha",
+        message: "Enviamos um e-mail para redefinir a senha.",
+      });
+      setMode("entrar");
       return;
     }
 
     if ("reset" in state && state.reset) {
+      setDialog({
+        title: "Senha atualizada",
+        message: "Faça login com a nova senha.",
+      });
       setMode("entrar");
       setSenha("");
       setResetToken("");
-      setNotice(false);
+      router.replace("/account");
       return;
     }
 
@@ -126,6 +133,7 @@ export function AccountView() {
   }, [ready, account]);
 
   async function leave() {
+    setSignOutOpen(false);
     await logoutRemote();
     await logoutFirebase();
     clearSession();
@@ -135,14 +143,12 @@ export function AccountView() {
     setEmail("");
     setSenha("");
     setResetToken("");
-    setNotice(false);
     setDialog(null);
     router.replace("/account");
   }
 
   function open(next: string) {
     setMode(next);
-    setNotice(false);
     setDialog(null);
   }
 
@@ -174,6 +180,17 @@ export function AccountView() {
     />
   ) : null;
 
+  const signOutDialog = signOutOpen ? (
+    <DlDialog
+      title="Sair da conta"
+      message="Você tem certeza que deseja sair?"
+      confirmLabel="Sair"
+      dismissLabel="Cancelar"
+      onConfirm={() => void leave()}
+      onDismiss={() => setSignOutOpen(false)}
+    />
+  ) : null;
+
   if (!ready) return <p className="loading-state">Carregando</p>;
 
   if (account) {
@@ -188,10 +205,11 @@ export function AccountView() {
           <p className="account-name">{title}</p>
           {account.nome && account.email ? <p className="fine">{account.email}</p> : null}
           {by && (account.nome || account.email) ? <p className="fine">Entrada pelo {by}.</p> : null}
-          <button className="btn-ghost" type="button" onClick={() => void leave()}>
+          <button className="btn-ghost" type="button" onClick={() => setSignOutOpen(true)}>
             Sair
           </button>
         </div>
+        {signOutDialog}
         {alertDialog}
       </>
     );
@@ -215,7 +233,6 @@ export function AccountView() {
               required
             />
           </label>
-          {notice ? <Letter letter={letters.password} /> : null}
           <button className="btn login-submit" type="submit" disabled={pending}>
             {pending ? "Enviando" : "Enviar"}
           </button>
@@ -243,9 +260,6 @@ export function AccountView() {
             value={senha}
             onChange={(event) => setSenha(event.target.value)}
           />
-          {state && state.ok && "reset" in state ? (
-            <p className="fine">Senha atualizada. Faça login.</p>
-          ) : null}
           <button className="btn login-submit" type="submit" disabled={pending}>
             {pending ? "Salvando" : "Redefinir senha"}
           </button>
