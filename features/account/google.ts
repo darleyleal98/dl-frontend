@@ -8,7 +8,7 @@ import { persistAuth, type StoredAccount } from "@/shared/api/storage";
 
 export async function loginWithGoogle(): Promise<StoredAccount> {
   if (!isFirebaseWebConfigured()) {
-    throw new Error("Não foi possível entrar. Tente de novo.");
+    throw new Error("Entrada com Google indisponível neste ambiente.");
   }
 
   const auth = getFirebaseAuth();

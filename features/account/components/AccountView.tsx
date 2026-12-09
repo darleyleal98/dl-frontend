@@ -13,6 +13,7 @@ import { letters } from "@/features/content/letters";
 import { DlDialog } from "@/features/shell/components/DlDialog";
 import { IconEye, IconGoogle } from "@/features/shell/components/Icons";
 import { clearSession, readAccount, type StoredAccount } from "@/shared/api/storage";
+import { isFirebaseWebConfigured } from "@/shared/firebase/client";
 
 function PasswordField({
   name,
@@ -67,6 +68,7 @@ export function AccountView() {
   const [dialog, setDialog] = useState<{ title: string; message: string } | null>(null);
   const [state, action, pending] = useActionState(saveAccount, null);
   const router = useRouter();
+  const googleEnabled = isFirebaseWebConfigured();
 
   useEffect(() => {
     setAccount(readAccount());
@@ -289,18 +291,22 @@ export function AccountView() {
             {pending ? "Criando" : "Criar conta"}
           </button>
         </form>
-        <p className="login-or">OU</p>
-        <div className="login-providers">
-          <button
-            className="login-entry login-entry-google"
-            type="button"
-            disabled={googlePending}
-            onClick={() => void onGoogle()}
-          >
-            <IconGoogle />
-            <span>{entries[0]?.label || "Continuar com o Google"}</span>
-          </button>
-        </div>
+        {googleEnabled ? (
+          <>
+            <p className="login-or">OU</p>
+            <div className="login-providers">
+              <button
+                className="login-entry login-entry-google"
+                type="button"
+                disabled={googlePending}
+                onClick={() => void onGoogle()}
+              >
+                <IconGoogle />
+                <span>{entries[0]?.label || "Continuar com o Google"}</span>
+              </button>
+            </div>
+          </>
+        ) : null}
         <p className="login-switch">
           Já tem uma conta?{" "}
           <button type="button" onClick={() => open("entrar")}>
@@ -343,18 +349,22 @@ export function AccountView() {
           {pending ? "Entrando" : "Entrar"}
         </button>
       </form>
-      <p className="login-or">OU</p>
-      <div className="login-providers">
-        <button
-          className="login-entry login-entry-google"
-          type="button"
-          disabled={googlePending}
-          onClick={() => void onGoogle()}
-        >
-          <IconGoogle />
-          <span>{googlePending ? "Abrindo Google…" : entries[0]?.label || "Continuar com o Google"}</span>
-        </button>
-      </div>
+      {googleEnabled ? (
+        <>
+          <p className="login-or">OU</p>
+          <div className="login-providers">
+            <button
+              className="login-entry login-entry-google"
+              type="button"
+              disabled={googlePending}
+              onClick={() => void onGoogle()}
+            >
+              <IconGoogle />
+              <span>{googlePending ? "Abrindo Google…" : entries[0]?.label || "Continuar com o Google"}</span>
+            </button>
+          </div>
+        </>
+      ) : null}
       <p className="login-switch">
         Ainda não tem uma conta?{" "}
         <button type="button" onClick={() => open("criar")}>

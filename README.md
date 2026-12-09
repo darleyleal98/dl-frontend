@@ -142,7 +142,7 @@ Pastas e segmentos de `app/` ficam em inglês. O texto da tela continua em portu
 | `/favorites` | Peças guardadas neste navegador |
 | `/cart` | Quantidades, remoção, subtotal, frete e total |
 | `/checkout` | Quatro etapas: comprador, endereço, entrega e pagamento |
-| `/account` | Única rota sem sessão prévia. E-mail/senha ou Google. Entrada válida abre a home. Sem tokens ou após expiração/`401`, o `AuthGate` devolve aqui. A senha não fica no navegador |
+| `/account` | Única rota sem sessão prévia. E-mail/senha ou Google (`shared/firebase/client.ts`). No Firebase Auth, o provedor Google precisa estar ligado e o domínio da Vercel (`dl-frontend-xi.vercel.app`) precisa estar em Domínios autorizados. Entrada válida abre a home. Sem tokens ou após expiração/`401`, o `AuthGate` devolve aqui. A senha não fica no navegador |
 | `/about` | Apresentação da marca e os quatro princípios |
 | `/curation` | Texto da curadoria |
 | `/contact` | Formulário que não envia para servidor |
