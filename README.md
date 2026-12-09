@@ -44,7 +44,7 @@ Abra `http://localhost:3000`. O Next.js recompila ao salvar. Sacola e favoritos 
 
 A pasta do repositório está descrita em Arquitetura do frontend, abaixo. `app/` fica na raiz, o CSS em `app/globals.css` e a configuração em `next.config.ts`.
 
-O teste público fica em `https://darleyleal98.github.io/dl-frontend/`. O workflow `.github/workflows/pages.yml` exporta o site estático com `NEXT_PUBLIC_BASE_PATH=/dl-frontend`. Na máquina, `npm run dev` e `npm run build` seguem na raiz, sem esse prefixo. A origem do Pages neste repositório é GitHub Actions.
+O site público fica em `https://dl-frontend-xi.vercel.app` (Vercel, a cada push em `main`). Há espelho em `https://darleyleal98.github.io/dl-frontend/` via `.github/workflows/pages.yml` com `NEXT_PUBLIC_BASE_PATH=/dl-frontend` e API em `https://dl-backend-je3n.onrender.com/api/v1`. Na máquina, `npm run dev` e `npm run build` seguem na raiz, sem esse prefixo.
 
 Os documentos de `docs/` viram PDF e DOCX em `~/Downloads/dl`, com Python 3, `python-docx` e Google Chrome instalados:
 
@@ -72,7 +72,7 @@ Hoje o sistema é uma camada só: o navegador apresenta e guarda o estado de ses
 
 | Camada | Responsabilidade | Hoje |
 |---|---|---|
-| Frontend | Rotas públicas, apresentação, estado de sessão do navegador | Next.js 15 na raiz |
+| Frontend | Rotas da loja (com sessão), login em `/account`, estado no navegador | Next.js 15 na raiz |
 | API | Preço vigente, estoque, pedido, pagamento, permissão | Não implementada |
 | Banco | Persistência e cópia histórica do pedido | Não implementado |
 | Serviços externos | Cobrança, imagem, e-mail, cotação de frete | Não integrados |
@@ -116,7 +116,7 @@ Página em `app/` é Server Component. Interação (sacola, favoritos, filtros, 
 | `saveAccount` | `features/account/actions.ts` | Valida e-mail e senha. A senha não é gravada |
 | `registerOrder` | `features/checkout/actions.ts` | Valida comprador, endereço, entrega e forma de pagamento, recota o frete e ignora preço vindo do cliente |
 
-Sacola, favoritos, conta e mensagens continuam no `localStorage`. A ação não grava no servidor. O número do cartão fica no estado da etapa e não segue no pedido.
+Sacola, favoritos, conta, tokens e mensagens ficam no `localStorage`. `AuthGate` exige `dl-tokens` e `dl-conta` fora de `/account` e confere a sessão em `GET /me`. O número do cartão fica no estado da etapa e não segue no pedido.
 
 As páginas não leem `features/catalog/data.ts` direto. Passam por `features/catalog/queries.ts`. Numa integração futura, o corpo dessas funções passa a chamar a API e a assinatura permanece:
 
@@ -142,7 +142,7 @@ Pastas e segmentos de `app/` ficam em inglês. O texto da tela continua em portu
 | `/favorites` | Peças guardadas neste navegador |
 | `/cart` | Quantidades, remoção, subtotal, frete e total |
 | `/checkout` | Quatro etapas: comprador, endereço, entrega e pagamento |
-| `/account` | E-mail, senha e entrada por Google, Outlook ou Apple. A entrada válida abre a home. O primeiro cadastro mostra a carta de confirmação. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. A senha não fica no navegador |
+| `/account` | Única rota sem sessão prévia. E-mail/senha ou Google. Entrada válida abre a home. Sem tokens ou após expiração/`401`, o `AuthGate` devolve aqui. A senha não fica no navegador |
 | `/about` | Apresentação da marca e os quatro princípios |
 | `/curation` | Texto da curadoria |
 | `/contact` | Formulário que não envia para servidor |

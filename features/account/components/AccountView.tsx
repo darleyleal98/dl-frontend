@@ -135,6 +135,7 @@ export function AccountView() {
     setResetToken("");
     setNotice(false);
     setDialog(null);
+    router.replace("/account");
   }
 
   function open(next: string) {

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Jost } from "next/font/google";
+import { AuthGate } from "@/features/account/components/AuthGate";
 import { CookieNotice } from "@/features/shell/components/CookieNotice";
 import { Footer } from "@/features/shell/components/Footer";
 import { Header } from "@/features/shell/components/Header";
@@ -33,13 +34,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="pt-BR" className={jost.variable}>
       <body>
         <Providers>
-          <a className="skip" href="#conteudo">
-            Ir ao conteúdo
-          </a>
-          <CookieNotice />
-          <Header />
-          <main id="conteudo">{children}</main>
-          <Footer />
+          <AuthGate>
+            <a className="skip" href="#conteudo">
+              Ir ao conteúdo
+            </a>
+            <CookieNotice />
+            <Header />
+            <main id="conteudo">{children}</main>
+            <Footer />
+          </AuthGate>
         </Providers>
       </body>
     </html>

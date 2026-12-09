@@ -75,6 +75,9 @@ export function clearTokens(): void {
 export function clearSession(): void {
   clearAccount();
   clearTokens();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("dl-session-cleared"));
+  }
 }
 
 export function accountFromUser(user: ApiUser): StoredAccount {

@@ -1,7 +1,7 @@
 import { readTokens, writeTokens, clearSession, isFirebaseSession } from "@/shared/api/storage";
 import type { ApiErrorBody } from "@/shared/api/types";
 
-const DEFAULT_BASE = "http://localhost:8080/api/v1";
+const DEFAULT_BASE = "https://dl-backend-je3n.onrender.com/api/v1";
 
 export class ApiError extends Error {
   status: number;

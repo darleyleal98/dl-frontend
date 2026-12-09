@@ -52,6 +52,8 @@ O estado do checkout fica num objeto com `buyer`, `address`, `delivery` e `payme
 
 Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/curation`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
 
+`AuthGate` exige sessão (`dl-tokens` + `dl-conta`) em todas as rotas, exceto `/account`. Sem sessão, o navegador vai para `/account`. Com sessão válida, a entrada abre a home. Sessão expirada ou `401` limpa o armazenamento e devolve à tela de login.
+
 Catálogo local: 14 peças em `features/catalog/data.ts`, quatro categorias, preços em centavos, frete ilustrativo fixo de R$ 32,00 (`ILLUSTRATIVE_SHIPPING_CENTS`). A vela Vetiver usa `stock_mode` sob demanda com 5 dias de feitura.
 
 Estado no navegador:
@@ -64,7 +66,7 @@ Estado no navegador:
 | `dl-mensagens` | até 20 mensagens de contato |
 | `dl-cookies` | `{ medicao, em }` |
 
-Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies do rodapé. O primeiro cadastro mostra na home a carta de confirmação. Recuperação de senha, pedido, entrega e agradecimento aparecem na própria tela. Nenhuma carta é enviada. A conta não autentica e o contato não envia. O pagamento só parte quando `serviceRoutes.payment` está preenchido.
+Não há cookie de terceiro, rastreador de publicidade nem ferramenta de medição ligada. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies do rodapé. O primeiro cadastro mostra na home a carta de confirmação. Recuperação de senha, pedido, entrega e agradecimento aparecem na própria tela. Nenhuma carta é enviada. A conta autentica via API (`/auth/login`, `/auth/register`, `/auth/firebase`) e grava tokens em `dl-tokens`. O contato ainda não envia. O pagamento só parte quando `serviceRoutes.payment` está preenchido.
 
 ## 3. Invariantes
 

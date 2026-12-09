@@ -35,7 +35,7 @@ Ambientes: desenvolvimento, homologação e produção.
 
 ## 2. Conta e papéis
 
-A vitrine pode ser vista sem login. O pedido só nasce com sessão. Não há senha da loja. Google, Apple ou Microsoft entregam nome, e-mail e um identificador. A API guarda isso. Não guarda senha do provedor.
+A vitrine exige sessão. Sem tokens válidos o navegador abre `/account`. O pedido também exige sessão. Entrada por e-mail/senha ou Google. A API guarda a conta. Não guarda senha do provedor social.
 
 | Papel | Permissão |
 |---|---|
