@@ -1,0 +1,10 @@
+---
+description: Alterar só este repositório, o site
+alwaysApply: true
+---
+
+# Escopo do pedido
+
+Cada pedido vale só para este repositório, o site. Leia outro repositório se isso ajudar a entender o site. Não edite, não restaure e não rode comando que altere arquivo fora daqui.
+
+O aplicativo e qualquer outro repositório só entram no pedido quando a mensagem pede a mudança neles, de forma explícita. Um relato sobre o aplicativo não autoriza alteração nele.

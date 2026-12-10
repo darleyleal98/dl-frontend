@@ -8,6 +8,23 @@ function Svg({ children, className }: { children: ReactNode; className?: string 
   );
 }
 
+export function IconSun() {
+  return (
+    <Svg>
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M12 3.2v1.7M12 19.1v1.7M3.2 12h1.7M19.1 12h1.7M5.7 5.7l1.2 1.2M17.1 17.1l1.2 1.2M18.3 5.7l-1.2 1.2M6.9 17.1l-1.2 1.2" />
+    </Svg>
+  );
+}
+
+export function IconMoon() {
+  return (
+    <Svg>
+      <path d="M16.2 3.6A7.6 7.6 0 1 0 20.4 16 6.1 6.1 0 0 1 16.2 3.6z" />
+    </Svg>
+  );
+}
+
 export function IconSearch() {
   return (
     <Svg>
@@ -61,6 +78,15 @@ export function IconInstagram() {
       <rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4.4" />
       <circle cx="12" cy="12" r="3.9" />
       <circle cx="16.7" cy="7.3" r="0.85" />
+    </Svg>
+  );
+}
+
+export function IconMail() {
+  return (
+    <Svg>
+      <rect x="3.8" y="6.7" width="16.4" height="10.6" />
+      <path d="M3.8 6.7 12 13 20.2 6.7" />
     </Svg>
   );
 }

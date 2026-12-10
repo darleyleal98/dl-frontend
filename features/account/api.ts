@@ -1,4 +1,5 @@
 import { apiFetch } from "@/shared/api/client";
+import { readRefreshToken } from "@/shared/api/storage";
 import type { ApiUser, TokenResponse } from "@/shared/api/types";
 
 export type ForgotPasswordResponse = {
@@ -59,9 +60,16 @@ export async function fetchMe(): Promise<ApiUser> {
   return apiFetch<ApiUser>("/me", { method: "GET", auth: true });
 }
 
+/** Access token no header e refresh token no corpo: a API encerra a sessão pelos dois. */
 export async function logoutRemote(): Promise<void> {
+  const refreshToken = readRefreshToken();
+  if (!refreshToken) return;
   try {
-    await apiFetch<{ ok: boolean }>("/auth/logout", { method: "POST", auth: true, body: {} });
+    await apiFetch<{ ok: boolean }>("/auth/logout", {
+      method: "POST",
+      auth: true,
+      body: { refresh_token: refreshToken },
+    });
   } catch {
     // limpeza local segue mesmo se remoto falhar
   }

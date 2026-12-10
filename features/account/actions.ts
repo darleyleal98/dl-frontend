@@ -1,13 +1,14 @@
 "use client";
 
 import { forgotPassword, login, register, resetPassword } from "@/features/account/api";
-import { friendlyAccountError } from "@/features/account/errors";
+import { friendlyAccountError, isUnknownLogin, MISSING_ACCOUNT_MESSAGE } from "@/features/account/errors";
 import { persistAuth, type StoredAccount } from "@/shared/api/storage";
+import { boundText } from "@/shared/security";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type AccountResult =
-  | { ok: false; error: string }
+  | { ok: false; error: string; register?: boolean }
   | { ok: true; account: StoredAccount; intent?: "login" | "register" }
   | { ok: true; forgot: true }
   | { ok: true; reset: true };
@@ -18,12 +19,10 @@ function mapError(error: unknown): string {
 
 export async function saveAccount(_state: unknown, formData: FormData): Promise<AccountResult> {
   const intent = String(formData.get("intent") || "login");
-  const mail = String(formData.get("email") || "")
-    .trim()
-    .toLowerCase();
+  const mail = boundText(String(formData.get("email") || ""), 120).toLowerCase();
   const senha = String(formData.get("senha") || "");
-  const nome = String(formData.get("nome") || "").trim();
-  const resetToken = String(formData.get("reset_token") || "").trim();
+  const nome = boundText(String(formData.get("nome") || ""), 80);
+  const resetToken = boundText(String(formData.get("reset_token") || ""), 200);
 
   if (intent === "forgot") {
     if (!emailRe.test(mail)) return { ok: false, error: "Informe um e-mail válido." };
@@ -63,6 +62,9 @@ export async function saveAccount(_state: unknown, formData: FormData): Promise<
     const payload = await login(mail, senha);
     return { ok: true, account: persistAuth(payload), intent: "login" };
   } catch (error) {
+    if (intent === "login" && isUnknownLogin(error)) {
+      return { ok: false, error: MISSING_ACCOUNT_MESSAGE, register: true };
+    }
     return { ok: false, error: mapError(error) };
   }
 }

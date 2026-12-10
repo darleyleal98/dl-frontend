@@ -35,7 +35,7 @@ Ambientes: desenvolvimento, homologação e produção.
 
 ## 2. Conta e papéis
 
-A vitrine exige sessão. Sem tokens válidos o navegador abre `/account`. O pedido também exige sessão. Entrada por e-mail/senha ou Google. A API guarda a conta. Não guarda senha do provedor social.
+A home abre sem sessão. Favoritar e continuar a compra exigem sessão: sem tokens válidos o navegador abre `/account?next=`. O link Conta abre a conta, sem o formulário de entrada. O pedido também exige sessão. Entrada por e-mail/senha ou Google. A API guarda a conta. Não guarda senha do provedor social.
 
 | Papel | Permissão |
 |---|---|
@@ -271,7 +271,7 @@ As 14 peças demonstrativas de `features/catalog/data.ts` viram `api/seed/catalo
         r"""
 A loja pública já existe em Next.js 15 e React 19. Esta peça descreve o que a tela é hoje e o que ela passa a fazer sem decidir preço, estoque ou pagamento.
 
-Status: vitrine demonstrativa pronta, organizada por funcionalidade. Conta real ainda não existe. A API ainda não existe.
+Status: vitrine em Next.js 15. A conta autentica pela API. Papel `admin` ou `superadmin` abre `/admin`, grava os blocos da home na API e envia imagem em `POST /admin/media/upload?folder=home`. A home pública lê `GET /home` e, sem seções publicadas, mantém a composição estática. Catálogo e sacola do site continuam locais.
 
 ## 1. O que já está no ar
 
@@ -285,9 +285,9 @@ CSS próprio, catálogo em `features/catalog/data.ts`, 14 peças demonstrativas,
 | `shared/format.ts` | Preço, estoque e totais |
 | `public/images/` | Fotos locais |
 
-Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/about`, `/curation`, `/contact`, `/policies`. Os segmentos ficam em inglês. O texto renderizado fica em português.
+Rotas: `/`, `/house`, `/category/[slug]`, `/product/[slug]`, `/search`, `/favorites`, `/cart`, `/checkout`, `/account`, `/preferences`, `/preferences/appearance`, `/preferences/language`, `/about`, `/curation`, `/contact`, `/policies`, `/admin`. Os segmentos ficam em inglês. O texto renderizado fica em português. `/admin` permanece aberta com papel `admin` ou `superadmin` vindo de `GET /me`. Sem sessão, 401, 403 ou outro papel, abre `/account`. A ordem dos blocos da home segue `PATCH /admin/home/reorder`.
 
-No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`. `/account` pede e-mail e senha e oferece Google, Outlook ou Apple. A senha não é gravada. A entrada válida abre a home. O primeiro cadastro mostra a carta de confirmação. Sem sessão, a tela omite busca, conta, favoritos, sacola e o rodapé. `dl-conta` guarda e-mail e, quando houver, provedor e nome. A conta não autentica. O contato não envia. O checkout tem quatro etapas: comprador, endereço, entrega e pagamento. O frete do resumo entra depois da modalidade. A cotação local é Padrão, R$ 32,00, 5 dias, somados à feitura. O pagamento só parte quando `serviceRoutes.payment` está preenchido; a confirmação então mostra o código Pix ou o boleto devolvido. A tela final mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha traz detalhes e características. Cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
+No navegador: `dl-cart`, `dl-favorites`, `dl-conta`, `dl-mensagens`, `dl-cookies`, `dl-theme`, `dl-language`, `dl-layout`. Sol e lua ficam na tela Aparência e gravam `light` ou `dark`. Idioma grava `pt` ou `en` e troca o texto da interface. `dl-layout`, quando existe, guarda a ordem do menu; sem a chave, o cabeçalho usa a ordem de `features/shell/layout.ts`. No escuro, fundo espresso, texto marfim, secundário areia, faixa nogueira. Camel segue ponto, filete e foco. A home e a vitrine abrem sem sessão. O link Conta abre a conta, sem o formulário. O formulário de e-mail/senha ou Google só aparece com `next`. A senha não é gravada. Favoritar e o Continuar da sacola, sem sessão, abrem o login e depois voltam à rota pedida. A entrada sem `next` abre a home. O primeiro cadastro na home mostra a carta de confirmação. Na tela de login e de criar conta, o menu, a busca, a sacola e o rodapé ficam ocultos. `dl-conta` guarda e-mail, papel e, quando houver, provedor e nome. A conta autentica pela API. Papel `admin` vê Administração no fim do menu. O contato não envia. O checkout tem quatro etapas: comprador, endereço, entrega e pagamento. O frete do resumo entra depois da modalidade. A cotação local é Padrão, R$ 32,00, 5 dias, somados à feitura. O pagamento só parte quando `serviceRoutes.payment` está preenchido; a confirmação então mostra o código Pix ou o boleto devolvido. A tela final mostra o pedido, a entrega e o agradecimento. Nenhuma carta é enviada. A URL usa o slug. A sacola resolve por `id`. A grade tem filtros em menu, troca entre lista e grade por ícone, e ordenação, inclusive mais vendidos. A busca é só a do cabeçalho. A ficha traz detalhes e características. Cor, tamanho e volume abrem ao clicar. A vela Vetiver está sob encomenda, com 5 dias de feitura.
 
 ## 2. Marca na tela
 
@@ -303,7 +303,7 @@ Não entram na interface, mesmo tendo aparecido em referências de outras lojas:
 
 A grade da categoria ganha filtros em menu, troca entre lista e grade por ícone, e ordenação por nome, menor preço, maior preço e mais vendidos. Mais vendidos usa unidades pagas. Enquanto não houver pedido, cai para o destaque. A busca é uma só, a do cabeçalho.
 
-A home, o menu e o rodapé continuam com as duas linhas, Casa e Vestuário, sem submarca.
+A home e o rodapé continuam com as duas linhas, Casa e Vestuário. O menu é um painel à esquerda. O botão, a busca e a sacola ficam na barra em qualquer largura. Na tela de login e de criar conta, os três saem da barra. Os títulos são Menu, Minha conta e Sobre. Menu lista Início, Novidades, Vestir, Casa, Velas, Fragrâncias e Decoração. Minha conta lista Preferências, Favoritos e Sacola. A tela Preferências reúne Informações da conta, Aparência e Idioma. Sobre lista Contato e Informações. Com papel `admin` ou `superadmin`, Administração aparece no fim e abre `/admin`, onde os blocos da home se criam, reordenam e publicam. Abaixo de 900 px a barra não mostra conta nem favoritos.
 
 O rodapé tem os grupos Explorar, Minha conta, A marca e Atendimento: duas colunas no celular e quatro a partir de 900 px. Um filete separa a base. O ícone do Instagram fica à esquerda, seguido do monograma e do ano, em tipo menor. O endereço fica em `features/shell/social.ts`. Privacidade, Termos e Cookies ficam à direita. O aviso abre no primeiro login, quando `dl-cookies` ainda não existe, e pelo link Cookies. O aviso tem três saídas, continuar sem aceitar, preferências e aceitar, e guarda a escolha em `dl-cookies`. Necessários ficam travados. Medição de uso é opcional.
 
@@ -331,7 +331,7 @@ Parcelamento, se o gateway oferecer, é uma linha factual. Sem selo.
 
 Preço vigente, saldo, prazo de frete, status de pagamento e papel de acesso vêm da API. Ausência da API em homologação e produção é erro visível. Não há segundo catálogo escondido no navegador.
 
-O painel `/admin` usa os mesmos tokens. Sem gráfico decorativo. Admin altera preço e publicação. O papel `user` ajusta estoque e lê pedido.
+O painel `/admin` usa os mesmos tokens. Sem gráfico decorativo. Admin e superadmin editam os blocos da home. Preço e estoque não passam por essa tela.
 
 ## 7. Ordem no frontend
 

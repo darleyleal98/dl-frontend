@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { onCookieNotice, readCookieChoice, saveCookieChoice } from "@/features/shell/cookies";
+import { useTx } from "@/features/shell/i18n";
 
 export function CookieNotice() {
   const [show, setShow] = useState(false);
   const [prefs, setPrefs] = useState(false);
   const [medicao, setMedicao] = useState(false);
+  const tx = useTx();
   const panel = useRef<HTMLElement>(null);
   // Só leva o foco quando a pessoa pede o aviso de volta pelo rodapé.
   const reopened = useRef(false);
@@ -36,22 +38,20 @@ export function CookieNotice() {
   }
 
   return (
-    <section className="cookie" role="dialog" aria-label="Cookies" ref={panel}>
+    <section className="cookie" role="dialog" aria-label={tx("Cookies")} ref={panel}>
       <div className="wrap cookie-inner">
         <button className="cookie-skip" type="button" onClick={() => decide(false)}>
-          Continuar sem aceitar
+          {tx("Continuar sem aceitar")}
         </button>
-        <p className="cookie-title">Cookies</p>
+        <p className="cookie-title">{tx("Cookies")}</p>
         {prefs ? (
           <>
             <div className="cookie-pref">
               <label className="check">
                 <input type="checkbox" checked disabled />
-                <span>Necessários</span>
+                <span>{tx("Necessários")}</span>
               </label>
-              <p className="cookie-copy">
-                Sacola, favoritos e o nome na conta. Ficam neste navegador.
-              </p>
+              <p className="cookie-copy">{tx("Sacola, favoritos e o nome na conta. Ficam neste navegador.")}</p>
             </div>
             <div className="cookie-pref">
               <label className="check">
@@ -60,30 +60,29 @@ export function CookieNotice() {
                   checked={medicao}
                   onChange={(event) => setMedicao(event.target.checked)}
                 />
-                <span>Medição de uso</span>
+                <span>{tx("Medição de uso")}</span>
               </label>
-              <p className="cookie-copy">
-                A medição de uso é opcional. A escolha fica neste navegador.
-              </p>
+              <p className="cookie-copy">{tx("A medição de uso é opcional. A escolha fica neste navegador.")}</p>
             </div>
             <div className="cookie-actions">
               <button className="btn btn-invert" type="button" onClick={() => decide(medicao)}>
-                Guardar escolha
+                {tx("Guardar escolha")}
               </button>
             </div>
           </>
         ) : (
           <>
             <p className="cookie-copy">
-              Guardamos sacola, favoritos e o nome da conta neste navegador. Não há cookie de
-              publicidade, nem rastreamento de terceiros, nem perfil de navegação.
+              {tx(
+                "Guardamos sacola, favoritos e o nome da conta neste navegador. Não há cookie de publicidade, nem rastreamento de terceiros, nem perfil de navegação.",
+              )}
             </p>
             <div className="cookie-actions">
               <button className="btn btn-outline" type="button" onClick={() => setPrefs(true)}>
-                Preferências
+                {tx("Preferências")}
               </button>
               <button className="btn btn-invert" type="button" onClick={() => decide(true)}>
-                Aceitar
+                {tx("Aceitar")}
               </button>
             </div>
           </>

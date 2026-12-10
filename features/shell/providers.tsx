@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { canBuy, getProductById, isOnDemand } from "@/features/catalog/queries";
+import { LanguageProvider, TitleSync, Tx } from "@/features/shell/i18n";
 import type { CartLine, DetailedLine, Product } from "@/features/catalog/types";
 
 type StoreValue = {
@@ -171,14 +172,17 @@ export function Providers({ children }: { children: ReactNode }) {
   };
 
   return (
-    <StoreContext.Provider value={value}>
-      {children}
-      {toast ? (
-        <div className="toast" role="status" key={toast.id}>
-          {toast.message}
-        </div>
-      ) : null}
-    </StoreContext.Provider>
+    <LanguageProvider>
+      <TitleSync />
+      <StoreContext.Provider value={value}>
+        {children}
+        {toast ? (
+          <div className="toast" role="status" key={toast.id}>
+            <Tx>{toast.message}</Tx>
+          </div>
+        ) : null}
+      </StoreContext.Provider>
+    </LanguageProvider>
   );
 }
 

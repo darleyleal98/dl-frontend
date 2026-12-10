@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { policyNav, policySections } from "@/features/content/policies";
+import { useTx } from "@/features/shell/i18n";
 
 export function PoliciesView() {
+  const tx = useTx();
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
     if (!hash) return;
@@ -17,18 +19,17 @@ export function PoliciesView() {
   return (
     <div className="wrap page policies-page">
       <header className="page-intro">
-        <p className="kicker">Atendimento</p>
-        <h1>Informações</h1>
+        <p className="kicker">{tx("Atendimento")}</p>
+        <h1>{tx("Informações")}</h1>
         <p className="lede">
-          Entregas, trocas, pagamento e o que guardamos da sua conta — com a mesma clareza da
-          seleção.
+          {tx("Entregas, trocas, pagamento e o que guardamos da sua conta — com a mesma clareza da seleção.")}
         </p>
       </header>
 
-      <nav className="policies-nav" aria-label="Seções">
+      <nav className="policies-nav" aria-label={tx("Seções")}>
         {policyNav.map((item) => (
           <a key={item.id} href={`#${item.id}`}>
-            {item.title}
+            {tx(item.title)}
           </a>
         ))}
       </nav>
@@ -36,14 +37,14 @@ export function PoliciesView() {
       <div className="policies-sections">
         {policySections.map((section) => (
           <section className="policy-block" key={section.id} id={section.id}>
-            <h2>{section.title}</h2>
+            <h2>{tx(section.title)}</h2>
             {section.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{tx(paragraph)}</p>
             ))}
             {section.items?.length ? (
               <ul className="policy-list">
                 {section.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{tx(item)}</li>
                 ))}
               </ul>
             ) : null}
@@ -52,9 +53,9 @@ export function PoliciesView() {
       </div>
 
       <p className="policies-foot">
-        Ainda com dúvida?{" "}
+        {tx("Ainda com dúvida?")}{" "}
         <Link className="text-link" href="/contact">
-          Fale conosco
+          {tx("Fale conosco")}
         </Link>
         .
       </p>

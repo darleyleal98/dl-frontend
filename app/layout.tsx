@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Jost } from "next/font/google";
+import Script from "next/script";
 import { AuthGate } from "@/features/account/components/AuthGate";
 import { CookieNotice } from "@/features/shell/components/CookieNotice";
 import { Footer } from "@/features/shell/components/Footer";
 import { Header } from "@/features/shell/components/Header";
+import { Tx } from "@/features/shell/i18n";
 import { Providers } from "@/features/shell/providers";
 
 const jost = Jost({
@@ -31,12 +33,15 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={jost.variable}>
+    <html lang="pt-BR" className={jost.variable} suppressHydrationWarning>
       <body>
+        <Script id="dl-theme" strategy="beforeInteractive">
+          {`try{var r=document.documentElement;if(localStorage.getItem("dl-theme")==="dark")r.dataset.theme="dark";if(localStorage.getItem("dl-language")==="en")r.lang="en"}catch(e){}`}
+        </Script>
         <Providers>
           <AuthGate>
             <a className="skip" href="#conteudo">
-              Ir ao conteúdo
+              <Tx>Ir ao conteúdo</Tx>
             </a>
             <CookieNotice />
             <Header />

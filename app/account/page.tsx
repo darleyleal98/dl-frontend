@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AccountView } from "@/features/account/components/AccountView";
 
-export const metadata = { title: "Conta" };
+export const metadata = { title: "Informações da conta" };
 
 export default function AccountPage() {
   return (

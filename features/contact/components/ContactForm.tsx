@@ -2,8 +2,10 @@
 
 import { useActionState, useEffect } from "react";
 import { registerMessage } from "@/features/contact/actions";
+import { useTx } from "@/features/shell/i18n";
 
 export function ContactForm() {
+  const tx = useTx();
   const [state, action, pending] = useActionState(registerMessage, null);
 
   useEffect(() => {
@@ -16,21 +18,21 @@ export function ContactForm() {
   return (
     <form className="stack" action={action} key={state?.ok && state.entry ? state.entry.em : "nova"}>
       <label className="field">
-        <span>Nome</span>
+        <span>{tx("Nome")}</span>
         <input name="nome" />
       </label>
       <label className="field">
-        <span>E-mail</span>
+        <span>{tx("E-mail")}</span>
         <input name="email" type="email" />
       </label>
       <label className="field">
-        <span>Mensagem</span>
+        <span>{tx("Mensagem")}</span>
         <textarea name="mensagem" />
       </label>
-      {state && !state.ok ? <p className="form-error">{state.error}</p> : null}
-      {state?.ok ? <p className="fine">Mensagem registrada.</p> : null}
+      {state && !state.ok ? <p className="form-error">{tx(state.error)}</p> : null}
+      {state?.ok ? <p className="fine">{tx("Mensagem registrada.")}</p> : null}
       <button className="btn" type="submit" disabled={pending}>
-        {pending ? "Registrando" : "Registrar"}
+        {tx(pending ? "Registrando" : "Registrar")}
       </button>
     </form>
   );

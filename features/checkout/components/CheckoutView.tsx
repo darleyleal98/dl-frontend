@@ -18,11 +18,13 @@ import { lookupPostalCode, quoteShipping, serviceRoutes, submitPayment, type Shi
 import { buildSummary, leadDaysOf } from "@/features/checkout/summary";
 import { stepIndexFor, validateStep } from "@/features/checkout/validate";
 import { Letter } from "@/features/content/components/Letter";
+import { useTx } from "@/features/shell/i18n";
 import { letters } from "@/features/content/letters";
 import { useStore } from "@/features/shell/providers";
 import { formatPrice } from "@/shared/format";
 
 export function CheckoutView() {
+  const tx = useTx();
   const { cart, ready, clearCart } = useStore();
   const [checkout, setCheckout] = useState(emptyCheckout);
   const [step, setStep] = useState(0);
@@ -166,7 +168,7 @@ export function CheckoutView() {
     setStatus("success");
   }
 
-  if (!ready) return <p className="loading-state">Carregando</p>;
+  if (!ready) return <p className="loading-state">{tx("Carregando")}</p>;
 
   if (status === "success" && record) {
     return (
@@ -174,24 +176,38 @@ export function CheckoutView() {
         <ChargeDetails charge={record.charge} />
         <Letter letter={letters.order}>
           <p>
-            {record.methodLabel}, {record.days} dias. Entrega em {record.city}, {record.state}.
+            {tx("{method}, {days} dias. Entrega em {city}, {state}.", {
+              method: tx(record.methodLabel),
+              days: record.days,
+              city: record.city,
+              state: record.state,
+            })}
           </p>
           {record.lines.map((line) => (
             <p key={`${line.name}-${line.label}`}>
-              {line.qty} × {line.name}
-              {line.label ? `, ${line.label}` : ""} — {formatPrice(line.total)}
+              {line.qty} × {tx(line.name)}
+              {line.label
+                ? `, ${line.label
+                    .split(", ")
+                    .map((part) => tx(part))
+                    .join(", ")}`
+                : ""}{" "}
+              — {formatPrice(line.total)}
             </p>
           ))}
           <p>
-            Subtotal {formatPrice(record.subtotal)}. Frete {formatPrice(record.shipping)}. Total{" "}
-            {formatPrice(record.total)}.
+            {tx("Subtotal {subtotal}. Frete {shipping}. Total {total}.", {
+              subtotal: formatPrice(record.subtotal),
+              shipping: formatPrice(record.shipping),
+              total: formatPrice(record.total),
+            })}
           </p>
         </Letter>
         <Letter letter={letters.delivery} />
         <Letter letter={letters.thanks} />
         <p className="editorial">
           <Link className="btn" href="/">
-            Voltar ao início
+            {tx("Voltar ao início")}
           </Link>
         </p>
       </div>
@@ -201,11 +217,11 @@ export function CheckoutView() {
   if (cart.length === 0) {
     return (
       <div className="page-intro">
-        <h2>Nada para fechar</h2>
-        <p className="lede">A sacola está vazia.</p>
+        <h2>{tx("Nada para fechar")}</h2>
+        <p className="lede">{tx("A sacola está vazia.")}</p>
         <div className="actions" style={{ justifyContent: "center" }}>
           <Link className="btn" href="/house">
-            Continuar comprando
+            {tx("Continuar comprando")}
           </Link>
         </div>
       </div>
@@ -265,7 +281,7 @@ export function CheckoutView() {
             onChange={(value) => patch("payment", value)}
           />
         ) : null}
-        {errors.cart ? <p className="form-error">{errors.cart}</p> : null}
+        {errors.cart ? <p className="form-error">{tx(errors.cart)}</p> : null}
         <div className="step-nav">
           {step > 0 ? (
             <button
@@ -276,11 +292,11 @@ export function CheckoutView() {
                 setStep(step - 1);
               }}
             >
-              Voltar
+              {tx("Voltar")}
             </button>
           ) : null}
           <button className="btn" type="submit" disabled={busy}>
-            {status === "loading" ? "Concluindo" : step === STEP_IDS.length - 1 ? "Concluir" : "Continuar"}
+            {tx(status === "loading" ? "Concluindo" : step === STEP_IDS.length - 1 ? "Concluir" : "Continuar")}
           </button>
         </div>
         </div>

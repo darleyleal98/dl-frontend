@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { heroSlides } from "@/features/home/slides";
 import { IconArrow } from "@/features/shell/components/Icons";
+import { Img, useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 
 const INTERVAL = 6000;
 const SWIPE = 40;
 
 export function HeroCarousel() {
+  const tx = useTx();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const start = useRef<number | null>(null);
@@ -42,8 +44,8 @@ export function HeroCarousel() {
     <div
       className="hero-carousel"
       role="group"
-      aria-roledescription="carrossel"
-      aria-label="Casa e vestuário"
+      aria-roledescription={tx("carrossel")}
+      aria-label={tx("Casa e vestuário")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -57,24 +59,24 @@ export function HeroCarousel() {
               className={`hero-slide${active ? " is-active" : ""}`}
               key={slide.image}
               href={slide.href}
-              aria-label={`Ver ${slide.label}`}
+              aria-label={tx("Ver {label}", { label: tx(slide.label) })}
               aria-hidden={!active}
               tabIndex={active ? undefined : -1}
             >
-              <img src={asset(slide.image)} alt={slide.alt} />
+              <Img src={asset(slide.image)} alt={slide.alt} />
             </Link>
           );
         })}
-        <button className="hero-nav is-prev" type="button" aria-label="Imagem anterior" onClick={() => go(-1)}>
+        <button className="hero-nav is-prev" type="button" aria-label={tx("Imagem anterior")} onClick={() => go(-1)}>
           <IconArrow direction="left" />
         </button>
-        <button className="hero-nav is-next" type="button" aria-label="Próxima imagem" onClick={() => go(1)}>
+        <button className="hero-nav is-next" type="button" aria-label={tx("Próxima imagem")} onClick={() => go(1)}>
           <IconArrow />
         </button>
       </div>
 
       <p className="kicker hero-caption" aria-live="polite">
-        {heroSlides[index].label}
+        {tx(heroSlides[index].label)}
       </p>
 
       <div className="hero-dots">
@@ -83,7 +85,11 @@ export function HeroCarousel() {
             className="hero-dot"
             key={slide.image}
             type="button"
-            aria-label={`${slide.label}, imagem ${position + 1} de ${heroSlides.length}`}
+            aria-label={tx("{label}, imagem {index} de {total}", {
+              label: tx(slide.label),
+              index: position + 1,
+              total: heroSlides.length,
+            })}
             aria-current={position === index ? "true" : undefined}
             onClick={() => setIndex(position)}
           />

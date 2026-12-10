@@ -23,5 +23,6 @@ export type ApiErrorBody = {
     code?: string;
     message?: string;
     details?: { field?: string; issue?: string }[];
+    request_id?: string;
   };
 };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tx } from "@/features/shell/i18n";
 
 const principles = [
   {
@@ -28,33 +29,31 @@ export default function AboutPage() {
   return (
     <div className="wrap page">
       <header className="page-intro">
-        <h1>Sobre Darley Leal</h1>
+        <h1><Tx>Sobre Darley Leal</Tx></h1>
       </header>
       <div className="prose prose-center">
         <p>
-          Uma marca inspirada pela estética, pelo cuidado e pelas escolhas que tornam o cotidiano
-          especial.
+          <Tx>Uma marca inspirada pela estética, pelo cuidado e pelas escolhas que tornam o cotidiano especial.</Tx>
         </p>
         <p>
-          Moda, casa e lifestyle reunidos por um olhar que valoriza a simplicidade, a qualidade e os
-          detalhes.
+          <Tx>Moda, casa e lifestyle reunidos por um olhar que valoriza a simplicidade, a qualidade e os detalhes.</Tx>
         </p>
-        <p className="sign">Poucas coisas. Bem escolhidas.</p>
+        <p className="sign"><Tx>Poucas coisas. Bem escolhidas.</Tx></p>
       </div>
       <section className="editorial">
-        <h2>Nossos valores</h2>
+        <h2><Tx>Nossos valores</Tx></h2>
         <ul className="pillars">
           {principles.map((principle) => (
             <li key={principle.title}>
-              <h3>{principle.title}</h3>
-              <p>{principle.text}</p>
+              <h3><Tx>{principle.title}</Tx></h3>
+              <p><Tx>{principle.text}</Tx></p>
             </li>
           ))}
         </ul>
       </section>
       <p className="editorial">
         <Link className="text-link" href="/curation">
-          Conheça nossas escolhas.
+          <Tx>Conheça nossas escolhas.</Tx>
         </Link>
       </p>
     </div>

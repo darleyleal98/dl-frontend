@@ -4,8 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { searchProducts } from "@/features/catalog/queries";
 import { searchPath } from "@/features/search/actions";
+import { useTx } from "@/features/shell/i18n";
 
 export function SearchResults() {
+  const tx = useTx();
   const params = useSearchParams();
   const router = useRouter();
   const q = params.get("q") || "";
@@ -14,8 +16,8 @@ export function SearchResults() {
   return (
     <>
       <header className="page-intro">
-        <h1>Busca</h1>
-        <p className="lede">{q.trim() ? `“${q.trim()}”` : "Escreva um nome ou uma categoria."}</p>
+        <h1>{tx("Busca")}</h1>
+        <p className="lede">{q.trim() ? `“${q.trim()}”` : tx("Escreva um nome ou uma categoria.")}</p>
       </header>
       <form
         className="search-form"
@@ -27,14 +29,14 @@ export function SearchResults() {
         }}
       >
         <label className="field">
-          <span>Nome ou categoria</span>
+          <span>{tx("Nome ou categoria")}</span>
           <input key={q} name="q" defaultValue={q} />
         </label>
         <button className="btn" type="submit">
-          Buscar
+          {tx("Buscar")}
         </button>
       </form>
-      {q.trim() && results.length === 0 ? <p className="empty">Nenhuma peça encontrada.</p> : null}
+      {q.trim() && results.length === 0 ? <p className="empty">{tx("Nenhuma peça encontrada.")}</p> : null}
       <div className="product-grid">
         {results.map((product) => (
           <ProductCard key={product.id} product={product} />

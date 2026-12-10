@@ -1,12 +1,18 @@
-import { readTokens, writeTokens, clearSession, isFirebaseSession } from "@/shared/api/storage";
-import type { ApiErrorBody } from "@/shared/api/types";
-
-const DEFAULT_BASE = "https://dl-backend-je3n.onrender.com/api/v1";
+import {
+  clearSession,
+  persistAuth,
+  readAccessToken,
+  readAccount,
+  readRefreshToken,
+} from "@/shared/api/storage";
+import type { ApiErrorBody, TokenResponse } from "@/shared/api/types";
+import { resolveApiBase, safeApiPath } from "@/shared/security";
 
 export class ApiError extends Error {
   status: number;
   code: string;
   details: { field?: string; issue?: string }[];
+  requestId?: string;
 
   constructor(status: number, body: ApiErrorBody | null, fallback: string) {
     const message = body?.error?.message || fallback;
@@ -15,12 +21,16 @@ export class ApiError extends Error {
     this.status = status;
     this.code = body?.error?.code || "http_error";
     this.details = body?.error?.details || [];
+    this.requestId = body?.error?.request_id || undefined;
   }
 }
 
 function apiBase(): string {
-  const base = (process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_BASE).replace(/\/$/, "");
-  return base;
+  return resolveApiBase(process.env.NEXT_PUBLIC_API_BASE_URL, process.env.NODE_ENV === "production");
+}
+
+function apiUrl(path: string): string {
+  return `${apiBase()}${safeApiPath(path.startsWith("/") ? path : `/${path}`)}`;
 }
 
 type ApiFetchOptions = {
@@ -42,50 +52,66 @@ async function parseJson(response: Response): Promise<unknown> {
   }
 }
 
-async function refreshAccessToken(): Promise<string | null> {
-  const tokens = readTokens();
-  if (!tokens?.access_token) return null;
+/** Estes status dizem que o refresh token não vale mais. Rede, 429 e 5xx não apagam a sessão. */
+const REJECTED_REFRESH = new Set([400, 401, 403, 404, 422]);
 
-  if (isFirebaseSession()) {
-    try {
-      const { getFirebaseAuth } = await import("@/shared/firebase/client");
-      const user = getFirebaseAuth().currentUser;
-      if (!user) {
-        clearSession();
-        return null;
-      }
-      const next = await user.getIdToken(true);
-      writeTokens({ access_token: next, refresh_token: "firebase" });
-      return next;
-    } catch {
-      clearSession();
-      return null;
-    }
+let refreshTask: Promise<string | null> | null = null;
+
+/** Uma renovação por vez: chamadas que recebem 401 juntas esperam a mesma. */
+export function refreshAccessToken(): Promise<string | null> {
+  if (!refreshTask) {
+    refreshTask = withRefreshLock(refreshAccessTokenOnce).finally(() => {
+      refreshTask = null;
+    });
   }
+  return refreshTask;
+}
 
-  if (!tokens.refresh_token) return null;
-  const response = await fetch(`${apiBase()}/auth/refresh`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "Accept-Language": "pt-BR",
-    },
-    body: JSON.stringify({ refresh_token: tokens.refresh_token }),
-  });
-  const data = (await parseJson(response)) as {
-    access_token?: string;
-    refresh_token?: string;
-  } | null;
-  if (!response.ok || !data?.access_token || !data.refresh_token) {
-    clearSession();
+/** Outra aba pode girar o mesmo refresh token. O lock do navegador serializa entre abas. */
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+  if (!locks?.request) return task();
+  return locks.request("dl-refresh", task) as Promise<T>;
+}
+
+async function refreshAccessTokenOnce(): Promise<string | null> {
+  const refreshToken = readRefreshToken();
+  if (!refreshToken) return null;
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/auth/refresh`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "Accept-Language": "pt-BR",
+      },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+  } catch {
     return null;
   }
-  writeTokens({
-    access_token: data.access_token,
-    refresh_token: data.refresh_token,
-  });
-  return data.access_token;
+  const data = (await parseJson(response)) as TokenResponse | null;
+  if (response.ok && data?.access_token && data.refresh_token && data.user) {
+    persistAuth(data, { provider: readAccount()?.provider });
+    return data.access_token;
+  }
+  if (response.ok || REJECTED_REFRESH.has(response.status)) clearSession();
+  return null;
+}
+
+/** Ao abrir o site com refresh token guardado, recupera o access token sem pedir login. */
+export async function restoreSession(): Promise<boolean> {
+  if (readAccessToken()) return true;
+  if (!readRefreshToken()) return false;
+  return Boolean(await refreshAccessToken());
+}
+
+async function bearer(): Promise<string | null> {
+  const current = readAccessToken();
+  if (current) return current;
+  if (!readRefreshToken()) return null;
+  return refreshAccessToken();
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
@@ -100,23 +126,48 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   }
 
   if (options.auth !== false) {
-    const tokens = readTokens();
-    if (tokens?.access_token) {
-      headers.Authorization = `Bearer ${tokens.access_token}`;
-    }
+    const token = await bearer();
+    if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${apiBase()}${path.startsWith("/") ? path : `/${path}`}`, {
+  const response = await fetch(apiUrl(path), {
     method: options.method || (options.body !== undefined ? "POST" : "GET"),
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
 
-  if (response.status === 401 && options.auth !== false && !options._retried) {
+  if (response.status === 401 && options.auth !== false && !options._retried && readRefreshToken()) {
     const next = await refreshAccessToken();
     if (next) {
       return apiFetch<T>(path, { ...options, _retried: true });
     }
+  }
+
+  const data = await parseJson(response);
+  if (!response.ok) {
+    throw new ApiError(response.status, data as ApiErrorBody | null, "Falha na requisição.");
+  }
+  return data as T;
+}
+
+/** O navegador define o boundary. Definir Content-Type aqui quebra o arquivo. */
+export async function apiUpload<T>(path: string, form: FormData, retried = false): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Accept-Language": "pt-BR",
+  };
+  const token = await bearer();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(apiUrl(path), {
+    method: "POST",
+    headers,
+    body: form,
+  });
+
+  if (response.status === 401 && !retried && readRefreshToken()) {
+    const next = await refreshAccessToken();
+    if (next) return apiUpload<T>(path, form, true);
   }
 
   const data = await parseJson(response);

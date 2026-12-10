@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { hasSession, loginPath } from "@/features/account/session";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { IconChevron, IconHeart } from "@/features/shell/components/Icons";
 import { useStore } from "@/features/shell/providers";
 import { canBuy, getCategory, isOnDemand } from "@/features/catalog/queries";
 import type { Product } from "@/features/catalog/types";
+import { Img, useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
-import { availabilityLabel, colorSwatches, formatPrice, variantLabel } from "@/shared/format";
+import { colorSwatches, formatPrice } from "@/shared/format";
 
 function findVariant(product: Product, options: Record<string, string>) {
   return product.variants.find((variant) =>
@@ -17,6 +20,7 @@ function findVariant(product: Product, options: Record<string, string>) {
 }
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+  const tx = useTx();
   const category = getCategory(product.category);
   const initial = product.variants.find((item) => canBuy(item)) || product.variants[0];
   const [variantId, setVariantId] = useState(initial.id);
@@ -24,6 +28,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
   const [image, setImage] = useState(0);
   const [added, setAdded] = useState(false);
   const [openOption, setOpenOption] = useState<string | null>(null);
+  const router = useRouter();
   const { add, hasFavorite, toggleFavorite } = useStore();
   const saved = hasFavorite(product.id);
 
@@ -62,26 +67,26 @@ export function ProductDetail({ product, related }: { product: Product; related:
 
   return (
     <div className="wrap">
-      <nav className="crumbs" aria-label="Caminho">
+      <nav className="crumbs" aria-label={tx("Caminho")}>
         <ol>
           <li>
-            <Link href="/">Início</Link>
+            <Link href="/">{tx("Início")}</Link>
           </li>
           <li>
             <span className="crumb-sep" aria-hidden="true">/</span>
             <Link href={category.line === "casa" ? "/house" : `/category/${category.slug}`}>
-              {category.lineLabel}
+              {tx(category.lineLabel)}
             </Link>
           </li>
           {category.nav === category.lineLabel ? null : (
             <li>
               <span className="crumb-sep" aria-hidden="true">/</span>
-              <Link href={`/category/${category.slug}`}>{category.nav}</Link>
+              <Link href={`/category/${category.slug}`}>{tx(category.nav)}</Link>
             </li>
           )}
           <li>
             <span className="crumb-sep" aria-hidden="true">/</span>
-            <span aria-current="page">{product.name}</span>
+            <span aria-current="page">{tx(product.name)}</span>
           </li>
         </ol>
       </nav>
@@ -89,7 +94,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
       <article className="product">
         <div className="gallery">
           <div className="gallery-main">
-            <img src={asset(product.images[image].src)} alt={product.images[image].alt} />
+            <Img src={asset(product.images[image].src)} alt={product.images[image].alt} />
           </div>
           {product.images.length > 1 ? (
             <div className="thumbs">
@@ -99,7 +104,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   type="button"
                   className={index === image ? "is-selected" : undefined}
                   onClick={() => setImage(index)}
-                  aria-label={`Imagem ${index + 1} de ${product.name}`}
+                  aria-label={tx("Imagem {index} de {name}", { index: index + 1, name: tx(product.name) })}
                   aria-current={index === image ? "true" : undefined}
                 >
                   <img src={asset(item.src)} alt="" />
@@ -113,11 +118,11 @@ export function ProductDetail({ product, related }: { product: Product; related:
           <p className="kicker kicker-left">
             <span>Darley Leal</span>
             <span className="brand-dot" aria-hidden="true" />
-            <span>{category.lineLabel}</span>
+            <span>{tx(category.lineLabel)}</span>
           </p>
-          <h1 className="product-name">{product.name}</h1>
+          <h1 className="product-name">{tx(product.name)}</h1>
           <p className="card-descriptor" style={{ marginTop: "0.7rem" }}>
-            {product.descriptor}
+            {tx(product.descriptor)}
           </p>
           <span className="filete" style={{ marginLeft: 0 }} />
           <p className="price">
@@ -127,8 +132,17 @@ export function ProductDetail({ product, related }: { product: Product; related:
             <span>{formatPrice(variant.price)}</span>
           </p>
           <p className="fine" style={{ marginTop: "0.8rem" }}>
-            {availabilityLabel(variant)}
-            {variantLabel(variant) ? ` · ${variantLabel(variant)}` : ""}
+            {variant.stockMode === "sob_demanda"
+              ? variant.leadDays
+                ? tx("Sob encomenda. {days} dias.", { days: variant.leadDays })
+                : tx("Sob encomenda.")
+              : tx(variant.stock ? "Disponível na Darley Leal." : "Indisponível")}
+            {Object.values(variant.options).filter(Boolean).length
+              ? ` · ${Object.values(variant.options)
+                  .filter(Boolean)
+                  .map((value) => tx(String(value)))
+                  .join(", ")}`
+              : ""}
           </p>
 
           {optionNames.map((name) => {
@@ -144,17 +158,17 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   aria-expanded={expanded}
                   onClick={() => setOpenOption(expanded ? null : name)}
                 >
-                  <span className="option-name">{name}</span>
+                  <span className="option-name">{tx(name)}</span>
                   <span className="option-current">
                     {colorSwatches[current] ? (
                       <span className="swatch" style={{ background: colorSwatches[current] }} />
                     ) : null}
-                    {current}
+                    {tx(current)}
                     <IconChevron open={expanded} />
                   </span>
                 </button>
                 {expanded ? (
-                  <div className="option-row" role="listbox" aria-label={name}>
+                  <div className="option-row" role="listbox" aria-label={tx(name)}>
                     {values.map((value) => {
                       const selected = current === value;
                       const stock = stockFor(name, value);
@@ -169,7 +183,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                           {colorSwatches[value] ? (
                             <span className="swatch" style={{ background: colorSwatches[value] }} />
                           ) : null}
-                          {value}
+                          {tx(value)}
                         </button>
                       );
                     })}
@@ -181,13 +195,13 @@ export function ProductDetail({ product, related }: { product: Product; related:
 
           <div className="qty-row">
             <div className="qty">
-              <button type="button" aria-label="Diminuir quantidade" onClick={() => setQty((value) => Math.max(1, value - 1))} disabled={qty <= 1}>
+              <button type="button" aria-label={tx("Diminuir quantidade")} onClick={() => setQty((value) => Math.max(1, value - 1))} disabled={qty <= 1}>
                 –
               </button>
               <span>{qty}</span>
               <button
                 type="button"
-                aria-label="Aumentar quantidade"
+                aria-label={tx("Aumentar quantidade")}
                 onClick={() =>
                   setQty((value) => Math.min(isOnDemand(variant) ? 99 : variant.stock || 1, value + 1))
                 }
@@ -200,8 +214,14 @@ export function ProductDetail({ product, related }: { product: Product; related:
               className="icon-btn"
               type="button"
               aria-pressed={saved}
-              aria-label={saved ? "Retirar dos favoritos" : "Guardar nos favoritos"}
-              onClick={() => toggleFavorite(product.id)}
+              aria-label={tx(saved ? "Retirar dos favoritos" : "Guardar nos favoritos")}
+              onClick={() => {
+                if (!hasSession()) {
+                  router.push(loginPath(`${window.location.pathname}${window.location.search}`));
+                  return;
+                }
+                toggleFavorite(product.id);
+              }}
             >
               <IconHeart filled={saved} />
             </button>
@@ -210,30 +230,32 @@ export function ProductDetail({ product, related }: { product: Product; related:
           <div className="buybar">
             {added ? (
               <Link className="btn" href="/cart">
-                Ver a sacola
+                {tx("Ver a sacola")}
               </Link>
             ) : (
               <button className="btn" type="button" onClick={onAdd} disabled={!canBuy(variant)}>
-                {canBuy(variant) ? "Adicionar à sacola" : "Indisponível"}
+                {tx(canBuy(variant) ? "Adicionar à sacola" : "Indisponível")}
               </button>
             )}
           </div>
 
-          <p className="detail-label">Detalhes e características.</p>
-          <p className="lede">{product.description}</p>
+          <p className="detail-label">{tx("Detalhes e características.")}</p>
+          <p className="lede">{tx(product.description)}</p>
           {product.specs.length > 0 ? (
             <dl className="specs">
               {product.specs.map((spec) => (
                 <div key={spec.label}>
-                  <dt>{spec.label}</dt>
-                  <dd>{spec.value}</dd>
+                  <dt>{tx(spec.label)}</dt>
+                  <dd>{tx(spec.value)}</dd>
                 </div>
               ))}
             </dl>
           ) : null}
           {isOnDemand(variant) ? (
             <p className="fine note">
-              Esta peça é feita sob encomenda. O prazo de feitura é de {variant.leadDays} dias, somado ao da entrega.
+              {tx("Esta peça é feita sob encomenda. O prazo de feitura é de {days} dias, somado ao da entrega.", {
+                days: variant.leadDays ?? 0,
+              })}
             </p>
           ) : null}
         </div>
@@ -242,7 +264,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
       {related.length > 0 ? (
         <section className="section">
           <header className="section-head">
-            <h2>Peças próximas</h2>
+            <h2>{tx("Peças próximas")}</h2>
           </header>
           <div className="product-grid">
             {related.map((item) => (

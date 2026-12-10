@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { IconMenu } from "@/features/shell/components/Icons";
+import { useTx } from "@/features/shell/i18n";
 
 export const sortOptions = [
   { value: "destaque", label: "Destaque" },
@@ -44,6 +45,7 @@ export function FilterSheet({
   active: number;
   total: number;
 }) {
+  const tx = useTx();
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
 
@@ -91,11 +93,11 @@ export function FilterSheet({
         ref={panel}
       >
         <header className="sheet-head">
-          <h2 id={`${id}-titulo`}>Filtros</h2>
+          <h2 id={`${id}-titulo`}>{tx("Filtros")}</h2>
           <button
             className="icon-btn"
             type="button"
-            aria-label="Fechar filtros"
+            aria-label={tx("Fechar filtros")}
             onClick={onClose}
             ref={close}
           >
@@ -105,7 +107,7 @@ export function FilterSheet({
 
         <div className="sheet-body">
           <fieldset>
-            <legend>Ordenar</legend>
+            <legend>{tx("Ordenar")}</legend>
             {sortOptions.map((option) => (
               <label className="check" key={option.value}>
                 <input
@@ -114,16 +116,16 @@ export function FilterSheet({
                   checked={sort === option.value}
                   onChange={() => onSort(option.value)}
                 />
-                <span>{option.label}</span>
+                <span>{tx(option.label)}</span>
               </label>
             ))}
           </fieldset>
 
           <fieldset>
-            <legend>Preço</legend>
+            <legend>{tx("Preço")}</legend>
             <div className="filter-row">
               <label className="field">
-                <span>Mínimo</span>
+                <span>{tx("Mínimo")}</span>
                 <input
                   inputMode="numeric"
                   value={min}
@@ -131,7 +133,7 @@ export function FilterSheet({
                 />
               </label>
               <label className="field">
-                <span>Máximo</span>
+                <span>{tx("Máximo")}</span>
                 <input
                   inputMode="numeric"
                   value={max}
@@ -143,7 +145,7 @@ export function FilterSheet({
 
           {groups.map((group) => (
             <fieldset key={group.key}>
-              <legend>{group.label}</legend>
+              <legend>{tx(group.label)}</legend>
               {group.options.map((option) => (
                 <label className="check" key={option.value}>
                   <input
@@ -151,7 +153,7 @@ export function FilterSheet({
                     checked={selected[group.key]?.includes(option.value) || false}
                     onChange={() => onToggle(group.key, option.value)}
                   />
-                  <span>{option.label}</span>
+                  <span>{tx(option.label)}</span>
                 </label>
               ))}
             </fieldset>
@@ -160,10 +162,10 @@ export function FilterSheet({
 
         <footer className="sheet-foot">
           <button className="text-btn" type="button" onClick={onClear} disabled={!active}>
-            Limpar
+            {tx("Limpar")}
           </button>
           <button className="btn" type="button" onClick={onClose}>
-            Ver {total} {total === 1 ? "peça" : "peças"}
+            {tx(total === 1 ? "Ver {total} peça" : "Ver {total} peças", { total })}
           </button>
         </footer>
       </div>

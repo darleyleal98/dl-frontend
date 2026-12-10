@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { HeroCarousel } from "@/features/home/components/HeroCarousel";
 import { HomeLetter } from "@/features/home/components/HomeLetter";
+import { PublicHome } from "@/features/home/components/PublicHome";
 import { getCategories, getFeatured } from "@/features/catalog/queries";
+import { Img, Tx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 
 const lines = [
@@ -27,7 +29,7 @@ export default function HomePage() {
   const categories = getCategories();
   const featured = getFeatured();
 
-  return (
+  const page = (
     <>
       <Suspense fallback={null}>
         <HomeLetter />
@@ -36,21 +38,22 @@ export default function HomePage() {
         <HeroCarousel />
         <div className="hero-copy">
           <h1>
-            Poucas coisas.
+            <Tx>Poucas coisas.</Tx>
             <br />
-            Bem escolhidas.
+            <Tx>Bem escolhidas.</Tx>
           </h1>
           <span className="filete" />
           <p className="lede">
-            Uma maneira de viver que valoriza a estética, o cuidado e os detalhes presentes nas
-            escolhas do cotidiano.
+            <Tx>
+              Uma maneira de viver que valoriza a estética, o cuidado e os detalhes presentes nas escolhas do cotidiano.
+            </Tx>
           </p>
           <div className="line-grid">
             {lines.map((line) => (
               <Link className="category-card" key={line.href} href={line.href}>
-                <img src={asset(line.image)} alt={line.alt} />
-                <h2>{line.name}</h2>
-                <p>{line.text}</p>
+                <Img src={asset(line.image)} alt={line.alt} />
+                <h2><Tx>{line.name}</Tx></h2>
+                <p><Tx>{line.text}</Tx></p>
               </Link>
             ))}
           </div>
@@ -59,14 +62,14 @@ export default function HomePage() {
 
       <section className="section wrap">
         <header className="section-head">
-          <h2>As linhas</h2>
+          <h2><Tx>As linhas</Tx></h2>
         </header>
         <div className="category-grid">
           {categories.map((category) => (
             <Link className="category-card" key={category.slug} href={`/category/${category.slug}`}>
-              <img src={asset(category.image)} alt={category.imageAlt} />
-              <p className="kicker">{category.eyebrow}</p>
-              <h3>{category.nav}</h3>
+              <Img src={asset(category.image)} alt={category.imageAlt} />
+              <p className="kicker"><Tx>{category.eyebrow}</Tx></p>
+              <h3><Tx>{category.nav}</Tx></h3>
             </Link>
           ))}
         </div>
@@ -74,10 +77,11 @@ export default function HomePage() {
 
       <section className="section wrap">
         <div className="editorial">
-          <h2>A beleza está na maneira de viver.</h2>
+          <h2><Tx>A beleza está na maneira de viver.</Tx></h2>
           <p className="lede">
-            Vestir-se bem, cuidar de si e construir ambientes que transmitam identidade. Diferentes
-            escolhas, conectadas por um mesmo olhar.
+            <Tx>
+              Vestir-se bem, cuidar de si e construir ambientes que transmitam identidade. Diferentes escolhas, conectadas por um mesmo olhar.
+            </Tx>
           </p>
         </div>
       </section>
@@ -93,17 +97,20 @@ export default function HomePage() {
       <section className="band">
         <div className="wrap editorial">
           <div className="life-row">
-            <img src={asset("/images/hero-casa.jpg")} alt="Vela em vidro sobre linho, com luz natural lateral" />
-            <img src={asset("/images/bandeja.jpg")} alt="Bandeja de nogueira sobre pedra clara" />
-            <img src={asset("/images/santal.jpg")} alt="Difusor de vidro com varetas, sobre linho" />
+            <Img src={asset("/images/hero-casa.jpg")} alt="Vela em vidro sobre linho, com luz natural lateral" />
+            <Img src={asset("/images/bandeja.jpg")} alt="Bandeja de nogueira sobre pedra clara" />
+            <Img src={asset("/images/santal.jpg")} alt="Difusor de vidro com varetas, sobre linho" />
           </div>
-          <h2>O cotidiano merece atenção.</h2>
+          <h2><Tx>O cotidiano merece atenção.</Tx></h2>
           <p className="lede">
-            Entre momentos de pausa, referências, ambientes e escolhas pessoais, encontramos beleza
-            nas pequenas experiências que compõem a vida.
+            <Tx>
+              Entre momentos de pausa, referências, ambientes e escolhas pessoais, encontramos beleza nas pequenas experiências que compõem a vida.
+            </Tx>
           </p>
         </div>
       </section>
     </>
   );
+
+  return <PublicHome fallback={page} />;
 }

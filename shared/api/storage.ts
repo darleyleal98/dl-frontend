@@ -3,17 +3,15 @@ import type { ApiUser, TokenResponse } from "@/shared/api/types";
 const ACCOUNT_KEY = "dl-conta";
 const TOKENS_KEY = "dl-tokens";
 
+/** O access token vive só nesta aba. Recarregar a página exige um refresh. */
+let accessToken: string | null = null;
+
 export type StoredAccount = {
   role: string;
   email?: string;
   nome?: string;
   provider?: string;
   id?: string;
-};
-
-export type StoredTokens = {
-  access_token: string;
-  refresh_token: string;
 };
 
 export function readAccount(): StoredAccount | null {
@@ -37,38 +35,35 @@ export function clearAccount(): void {
   localStorage.removeItem(ACCOUNT_KEY);
 }
 
-export function readTokens(): StoredTokens | null {
+export function readAccessToken(): string | null {
+  return accessToken;
+}
+
+export function readRefreshToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(TOKENS_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as StoredTokens;
-    if (data?.access_token && data?.refresh_token) return data;
+    const data = JSON.parse(raw) as { refresh_token?: unknown; access_token?: unknown };
+    const token = typeof data?.refresh_token === "string" ? data.refresh_token : "";
+    if (!token || token === "firebase") {
+      localStorage.removeItem(TOKENS_KEY);
+      return null;
+    }
+    if ("access_token" in data) localStorage.setItem(TOKENS_KEY, JSON.stringify({ refresh_token: token }));
+    return token;
   } catch {
     return null;
   }
-  return null;
 }
 
-export function writeTokens(
-  tokens: Pick<TokenResponse, "access_token" | "refresh_token"> & { provider?: string },
-): void {
-  localStorage.setItem(
-    TOKENS_KEY,
-    JSON.stringify({
-      access_token: tokens.access_token,
-      refresh_token: tokens.refresh_token || "firebase",
-      provider: tokens.provider,
-    }),
-  );
-}
-
-export function isFirebaseSession(): boolean {
-  const tokens = readTokens();
-  return tokens?.refresh_token === "firebase";
+export function writeTokens(tokens: Pick<TokenResponse, "access_token" | "refresh_token">): void {
+  accessToken = tokens.access_token;
+  localStorage.setItem(TOKENS_KEY, JSON.stringify({ refresh_token: tokens.refresh_token }));
 }
 
 export function clearTokens(): void {
+  accessToken = null;
   localStorage.removeItem(TOKENS_KEY);
 }
 
@@ -89,16 +84,13 @@ export function accountFromUser(user: ApiUser): StoredAccount {
   };
 }
 
-export function persistAuth(
-  payload: TokenResponse,
-  extras?: Partial<StoredAccount>,
-): StoredAccount {
-  writeTokens({
-    access_token: payload.access_token,
-    refresh_token: payload.refresh_token,
-    provider: extras?.provider,
-  });
+/** Grava a sessão e a conta a partir do `user` devolvido pela API. */
+export function persistAuth(payload: TokenResponse, extras?: Partial<StoredAccount>): StoredAccount {
+  writeTokens(payload);
   const account = { ...accountFromUser(payload.user), ...extras };
   writeAccount(account);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("dl-account-updated"));
+  }
   return account;
 }

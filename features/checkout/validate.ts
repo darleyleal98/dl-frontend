@@ -14,8 +14,9 @@ const fields: Record<StepId, string[]> = {
 export function validateBuyer(buyer: Partial<Buyer> | null | undefined): Record<string, string> {
   const errors: Record<string, string> = {};
   const name = String(buyer?.name || "").trim();
-  if (name.split(/\s+/).length < 2) errors.name = "Informe o nome completo.";
-  if (!email.test(String(buyer?.email || "").trim())) errors.email = "Informe um e-mail válido.";
+  if (name.length > 120 || name.split(/\s+/).length < 2) errors.name = "Informe o nome completo.";
+  const mail = String(buyer?.email || "").trim();
+  if (mail.length > 120 || !email.test(mail)) errors.email = "Informe um e-mail válido.";
   const phone = onlyDigits(buyer?.phone);
   if (phone.length < 10 || phone.length > 11) errors.phone = "Informe o telefone.";
   return errors;
@@ -24,10 +25,10 @@ export function validateBuyer(buyer: Partial<Buyer> | null | undefined): Record<
 export function validateAddress(address: Partial<Address> | null | undefined): Record<string, string> {
   const errors: Record<string, string> = {};
   if (onlyDigits(address?.postalCode).length !== 8) errors.postalCode = "O CEP precisa de 8 números.";
-  if (!String(address?.street || "").trim()) errors.street = "Informe a rua.";
-  if (!String(address?.number || "").trim()) errors.number = "Informe o número.";
-  if (!String(address?.district || "").trim()) errors.district = "Informe o bairro.";
-  if (!String(address?.city || "").trim()) errors.city = "Informe a cidade.";
+  if (!String(address?.street || "").trim() || String(address?.street).trim().length > 120) errors.street = "Informe a rua.";
+  if (!String(address?.number || "").trim() || String(address?.number).trim().length > 20) errors.number = "Informe o número.";
+  if (!String(address?.district || "").trim() || String(address?.district).trim().length > 80) errors.district = "Informe o bairro.";
+  if (!String(address?.city || "").trim() || String(address?.city).trim().length > 80) errors.city = "Informe a cidade.";
   if (!address?.state || !STATES.includes(address.state)) errors.state = "Informe o estado.";
   return errors;
 }
@@ -54,7 +55,7 @@ export function validatePayment(payment: Partial<Payment> | null | undefined): R
   }
   if (method !== "card") return errors;
   const card = onlyDigits(payment?.cardNumber);
-  if (card.length < 13) errors.cardNumber = "Número incompleto.";
+  if (card.length < 13 || card.length > 19) errors.cardNumber = "Número incompleto.";
   if (!String(payment?.holder || "").trim()) errors.holder = "Informe o nome impresso.";
   if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(String(payment?.expiry || ""))) {
     errors.expiry = "Use mês e ano, como 08/28.";

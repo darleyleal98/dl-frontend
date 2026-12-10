@@ -3,6 +3,7 @@ import { STATES, STEP_IDS } from "@/features/checkout/models";
 import type { Address, Buyer, Payment } from "@/features/checkout/models";
 import { maskCard, maskCode, maskExpiry, maskPhone, maskPostalCode } from "@/features/checkout/masks";
 import type { ShippingMethod } from "@/features/checkout/services";
+import { useTx } from "@/features/shell/i18n";
 import { formatPrice } from "@/shared/format";
 
 type FieldProps = {
@@ -27,20 +28,21 @@ const labels = {
 };
 
 function Field({ id, label, value, onChange, error, inputMode, autoComplete, placeholder, className }: FieldProps) {
+  const tx = useTx();
   return (
     <label className={className ? `field ${className}` : "field"}>
-      <span>{label}</span>
+      <span>{tx(label)}</span>
       <input
         id={id}
         name={id}
         value={value}
         inputMode={inputMode}
         autoComplete={autoComplete}
-        placeholder={placeholder}
+        placeholder={placeholder ? tx(placeholder) : undefined}
         aria-invalid={error ? true : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error ? <small className="form-error">{error}</small> : null}
+      {error ? <small className="form-error">{tx(error)}</small> : null}
     </label>
   );
 }
@@ -54,8 +56,9 @@ export function Progress({
   reached: number;
   onStep: (index: number) => void;
 }) {
+  const tx = useTx();
   return (
-    <ol className="steps" aria-label="Etapas">
+    <ol className="steps" aria-label={tx("Etapas")}>
       {STEP_IDS.map((id, index) => {
         const current = index === step;
         return (
@@ -68,7 +71,7 @@ export function Progress({
               onClick={() => onStep(index)}
             >
               <span className="step-index">{index + 1}</span>
-              {labels[id]}
+              {tx(labels[id])}
             </button>
           </li>
         );
@@ -86,12 +89,13 @@ export function BuyerStep({
   errors: Record<string, string>;
   onChange: (value: Buyer) => void;
 }) {
+  const tx = useTx();
   function patch(partial: Partial<Buyer>) {
     onChange({ ...buyer, ...partial });
   }
   return (
     <div className="form-grid">
-      <h2 className="checkout-heading span-2">Dados do comprador</h2>
+      <h2 className="checkout-heading span-2">{tx("Dados do comprador")}</h2>
       <Field
         id="name"
         label="Nome completo"
@@ -137,6 +141,7 @@ export function AddressStep({
   onChange: (value: Address) => void;
   onRetry: () => void;
 }) {
+  const tx = useTx();
   function patch(partial: Partial<Address>) {
     onChange({ ...address, ...partial });
   }
@@ -152,11 +157,11 @@ export function AddressStep({
         error={errors.postalCode || postal.error}
         onChange={(value) => patch({ postalCode: maskPostalCode(value) })}
       />
-      {postal.status === "loading" ? <p className="field-status span-2">Consultando o CEP.</p> : null}
+      {postal.status === "loading" ? <p className="field-status span-2">{tx("Consultando o CEP.")}</p> : null}
       {postal.status === "error" ? (
         <p className="span-2">
           <button className="text-btn" type="button" onClick={onRetry}>
-            Tentar de novo
+            {tx("Tentar de novo")}
           </button>
         </p>
       ) : null}
@@ -200,7 +205,7 @@ export function AddressStep({
         onChange={(value) => patch({ city: value })}
       />
       <label className="field">
-        <span>Estado</span>
+        <span>{tx("Estado")}</span>
         <select
           id="state"
           name="state"
@@ -209,14 +214,14 @@ export function AddressStep({
           aria-invalid={errors.state ? true : undefined}
           onChange={(event) => patch({ state: event.target.value })}
         >
-          <option value="">Selecionar</option>
+          <option value="">{tx("Selecionar")}</option>
           {STATES.map((uf) => (
             <option key={uf} value={uf}>
               {uf}
             </option>
           ))}
         </select>
-        {errors.state ? <small className="form-error">{errors.state}</small> : null}
+        {errors.state ? <small className="form-error">{tx(errors.state)}</small> : null}
       </label>
     </div>
   );
@@ -239,13 +244,14 @@ export function DeliveryStep({
   onChange: (methodId: string) => void;
   onRetry: () => void;
 }) {
-  if (status === "loading") return <p className="field-status">Consultando a entrega.</p>;
+  const tx = useTx();
+  if (status === "loading") return <p className="field-status">{tx("Consultando a entrega.")}</p>;
   if (status === "error") {
     return (
       <div>
-        <p className="form-error">{error}</p>
+        <p className="form-error">{tx(error)}</p>
         <button className="text-btn" type="button" onClick={onRetry}>
-          Tentar de novo
+          {tx("Tentar de novo")}
         </button>
       </div>
     );
@@ -262,30 +268,31 @@ export function DeliveryStep({
             onChange={() => onChange(method.id)}
           />
           <span>
-            {method.label}
+            {tx(method.label)}
             <span className="fine">
               {" "}
-              — {method.days} dias — {formatPrice(method.priceCents)}
+              — {tx("{days} dias", { days: method.days })} — {formatPrice(method.priceCents)}
             </span>
           </span>
         </label>
       ))}
-      {leadDays > 0 ? <p className="fine">O prazo inclui a feitura sob encomenda.</p> : null}
-      {error ? <p className="form-error">{error}</p> : null}
+      {leadDays > 0 ? <p className="fine">{tx("O prazo inclui a feitura sob encomenda.")}</p> : null}
+      {error ? <p className="form-error">{tx(error)}</p> : null}
     </div>
   );
 }
 
 export function ChargeDetails({ charge }: { charge: Charge }) {
+  const tx = useTx();
   if (!charge) return null;
   if (charge.method === "pix" && charge.code) {
     const code = charge.code;
     return (
       <div className="pay-panel">
-        <p className="fine">Pix</p>
+        <p className="fine">{tx("Pix")}</p>
         <p className="pay-code">{code}</p>
         <button className="text-btn" type="button" onClick={() => navigator.clipboard.writeText(code)}>
-          Copiar
+          {tx("Copiar")}
         </button>
       </div>
     );
@@ -293,11 +300,11 @@ export function ChargeDetails({ charge }: { charge: Charge }) {
   if (charge.method === "boleto" && (charge.line || charge.url)) {
     return (
       <div className="pay-panel">
-        <p className="fine">Boleto</p>
+        <p className="fine">{tx("Boleto")}</p>
         {charge.line ? <p className="pay-code">{charge.line}</p> : null}
         {charge.url ? (
           <a className="text-btn" href={charge.url}>
-            Abrir boleto
+            {tx("Abrir boleto")}
           </a>
         ) : null}
       </div>
@@ -317,6 +324,7 @@ export function PaymentStep({
   onChange: (value: Payment) => void;
   charge: Charge;
 }) {
+  const tx = useTx();
   function patch(partial: Partial<Payment>) {
     onChange({ ...payment, ...partial });
   }
@@ -335,10 +343,10 @@ export function PaymentStep({
             checked={payment.method === id}
             onChange={() => patch({ method: id })}
           />
-          <span>{label}</span>
+          <span>{tx(label)}</span>
         </label>
       ))}
-      {errors.method ? <p className="form-error">{errors.method}</p> : null}
+      {errors.method ? <p className="form-error">{tx(errors.method)}</p> : null}
       {payment.method === "card" ? (
         <div className="form-grid pay-panel">
           <Field

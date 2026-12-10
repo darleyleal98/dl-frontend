@@ -1,16 +1,20 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ChangeEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { isAdminRole } from "@/features/admin/access";
 import { saveAccount } from "@/features/account/actions";
 import { logoutRemote } from "@/features/account/api";
-import { entries, entryLabel } from "@/features/account/entries";
-import { friendlyAccountError } from "@/features/account/errors";
+import { entries } from "@/features/account/entries";
+import { googleLoginError } from "@/features/account/errors";
+import { ACCOUNT_UPDATED_EVENT, loginPath, readReturnPath, SESSION_CLEARED_EVENT } from "@/features/account/session";
 import { loginWithGoogle, logoutFirebase } from "@/features/account/google";
 import { openCookieNotice, readCookieChoice } from "@/features/shell/cookies";
 import { DlDialog } from "@/features/shell/components/DlDialog";
 import { IconEye, IconGoogle } from "@/features/shell/components/Icons";
 import { clearSession, readAccount, type StoredAccount } from "@/shared/api/storage";
+import { useTx } from "@/features/shell/i18n";
 import { isFirebaseWebConfigured } from "@/shared/firebase/client";
 
 function PasswordField({
@@ -24,16 +28,17 @@ function PasswordField({
   value: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }) {
+  const tx = useTx();
   const [visible, setVisible] = useState(false);
   return (
     <label className="field">
-      <span>Senha</span>
+      <span>{tx("Senha")}</span>
       <span className="password-field">
         <input
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
-          placeholder="Digite sua senha"
+          placeholder={tx("Digite sua senha")}
           value={value}
           onChange={onChange}
           minLength={6}
@@ -43,7 +48,7 @@ function PasswordField({
           className="password-toggle"
           type="button"
           aria-pressed={visible}
-          aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+          aria-label={tx(visible ? "Ocultar senha" : "Mostrar senha")}
           onClick={() => setVisible((open) => !open)}
         >
           <IconEye off={visible} />
@@ -51,6 +56,12 @@ function PasswordField({
       </span>
     </label>
   );
+}
+
+function destinationAfterAuth(first: boolean, intent: string | undefined, next: string | null): string {
+  const target = readReturnPath(next);
+  if (first && intent === "register" && target === "/") return "/?carta=registration";
+  return target;
 }
 
 export function AccountView() {
@@ -62,11 +73,18 @@ export function AccountView() {
   const [senha, setSenha] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [googlePending, setGooglePending] = useState(false);
-  const [dialog, setDialog] = useState<{ title: string; message: string } | null>(null);
+  const [dialog, setDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    register?: boolean;
+    emailLogin?: boolean;
+  } | null>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [state, action, pending] = useActionState(saveAccount, null);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const tx = useTx();
   const googleEnabled = isFirebaseWebConfigured();
 
   useEffect(() => {
@@ -75,9 +93,24 @@ export function AccountView() {
     if (token) {
       setResetToken(token);
       setMode("redefinir");
+    } else if (!searchParams.get("next")) {
+      setResetToken("");
+      setMode("entrar");
     }
     setReady(true);
   }, [searchParams]);
+
+  useEffect(() => {
+    function sync() {
+      setAccount(readAccount());
+    }
+    window.addEventListener(ACCOUNT_UPDATED_EVENT, sync);
+    window.addEventListener(SESSION_CLEARED_EVENT, sync);
+    return () => {
+      window.removeEventListener(ACCOUNT_UPDATED_EVENT, sync);
+      window.removeEventListener(SESSION_CLEARED_EVENT, sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (!state?.ok) return;
@@ -99,7 +132,7 @@ export function AccountView() {
       setMode("entrar");
       setSenha("");
       setResetToken("");
-      router.replace("/account");
+      router.replace(loginPath("/"));
       return;
     }
 
@@ -107,22 +140,26 @@ export function AccountView() {
       const first = !account;
       setAccount(state.account);
       if (!readCookieChoice()) openCookieNotice();
-      const carta = first && state.intent === "register" ? "registration" : "";
-      router.push(carta ? `/?carta=${carta}` : "/");
+      router.push(destinationAfterAuth(first, state.intent, searchParams.get("next")));
     }
-  }, [state, router, account]);
+  }, [state, router, account, searchParams]);
 
   useEffect(() => {
     if (state && !state.ok && !pending) {
+      const register = "register" in state && Boolean(state.register);
       setDialog({
-        title: "Não foi possível continuar",
+        title: register ? "Conta não encontrada" : "Não foi possível continuar",
         message: state.error,
+        confirmLabel: register ? "Criar conta" : undefined,
+        register,
       });
     }
   }, [state, pending]);
 
+  const showLogin = !account && (mode !== "entrar" || Boolean(searchParams.get("next")) || Boolean(resetToken));
+
   useEffect(() => {
-    if (!ready || account) {
+    if (!ready || !showLogin) {
       delete document.body.dataset.screen;
       return undefined;
     }
@@ -130,7 +167,7 @@ export function AccountView() {
     return () => {
       delete document.body.dataset.screen;
     };
-  }, [ready, account]);
+  }, [ready, showLogin]);
 
   async function leave() {
     setSignOutOpen(false);
@@ -150,6 +187,11 @@ export function AccountView() {
   function open(next: string) {
     setMode(next);
     setDialog(null);
+    if (next === "criar") {
+      setNome("");
+      setEmail("");
+      setSenha("");
+    }
   }
 
   async function onGoogle() {
@@ -159,11 +201,14 @@ export function AccountView() {
       const next = await loginWithGoogle();
       setAccount(next);
       if (!readCookieChoice()) openCookieNotice();
-      router.push("/");
+      router.push(destinationAfterAuth(false, "login", searchParams.get("next")));
     } catch (error) {
+      const { message, emailOption } = googleLoginError(error);
       setDialog({
         title: "Não foi possível continuar",
-        message: friendlyAccountError(error),
+        message,
+        confirmLabel: emailOption ? "Entrar com e-mail" : undefined,
+        emailLogin: emailOption,
       });
     } finally {
       setGooglePending(false);
@@ -174,15 +219,20 @@ export function AccountView() {
     <DlDialog
       title={dialog.title}
       message={dialog.message}
-      confirmLabel="Entendi"
-      onConfirm={() => setDialog(null)}
+      confirmLabel={dialog.confirmLabel}
+      onConfirm={() => {
+        const { register, emailLogin } = dialog;
+        setDialog(null);
+        if (register) open("criar");
+        else if (emailLogin) open("entrar");
+      }}
       onDismiss={() => setDialog(null)}
     />
   ) : null;
 
   const signOutDialog = signOutOpen ? (
     <DlDialog
-      title="Sair da conta"
+      title="Sair do site"
       message="Você tem certeza que deseja sair?"
       confirmLabel="Sair"
       dismissLabel="Cancelar"
@@ -191,23 +241,35 @@ export function AccountView() {
     />
   ) : null;
 
-  if (!ready) return <p className="loading-state">Carregando</p>;
+  if (!ready) return <p className="loading-state">{tx("Carregando")}</p>;
 
-  if (account) {
-    const by = entryLabel(account.provider || "");
-    const title = account.nome || account.email || by;
+  if (!showLogin) {
     return (
       <>
         <header className="page-intro">
-          <h1>Conta</h1>
+          <h1>{tx("Informações da conta")}</h1>
         </header>
         <div className="account-panel">
-          <p className="account-name">{title}</p>
-          {account.nome && account.email ? <p className="fine">{account.email}</p> : null}
-          {by && (account.nome || account.email) ? <p className="fine">Entrada pelo {by}.</p> : null}
-          <button className="btn-ghost" type="button" onClick={() => setSignOutOpen(true)}>
-            Sair
-          </button>
+          <dl className="account-facts">
+            <div>
+              <dt>{tx("Nome")}</dt>
+              <dd>{account?.nome || "—"}</dd>
+            </div>
+            <div>
+              <dt>{tx("E-mail")}</dt>
+              <dd>{account?.email || "—"}</dd>
+            </div>
+          </dl>
+          {account && isAdminRole(account.role) ? (
+            <Link className="btn-ghost" href="/admin">
+              {tx("Administração")}
+            </Link>
+          ) : null}
+          {account ? (
+            <button className="btn-ghost" type="button" onClick={() => setSignOutOpen(true)}>
+              {tx("Sair do site")}
+            </button>
+          ) : null}
         </div>
         {signOutDialog}
         {alertDialog}
@@ -218,28 +280,28 @@ export function AccountView() {
   if (mode === "senha") {
     return (
       <div className="login">
-        <h1>Esqueceu sua senha?</h1>
+        <h1>{tx("Esqueceu sua senha?")}</h1>
         <form className="login-form" action={action}>
           <input type="hidden" name="intent" value="forgot" />
           <label className="field">
-            <span>E-mail</span>
+            <span>{tx("E-mail")}</span>
             <input
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="Digite o seu e-mail"
+              placeholder={tx("Digite o seu e-mail")}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
             />
           </label>
           <button className="btn login-submit" type="submit" disabled={pending}>
-            {pending ? "Enviando" : "Enviar"}
+            {tx(pending ? "Enviando" : "Enviar")}
           </button>
         </form>
         <p className="login-switch">
           <button type="button" onClick={() => open("entrar")}>
-            Entrar
+            {tx("Entrar")}
           </button>
         </p>
         {alertDialog}
@@ -250,7 +312,7 @@ export function AccountView() {
   if (mode === "redefinir") {
     return (
       <div className="login">
-        <h1>Nova senha</h1>
+        <h1>{tx("Nova senha")}</h1>
         <form className="login-form" action={action}>
           <input type="hidden" name="intent" value="reset" />
           <input type="hidden" name="reset_token" value={resetToken} />
@@ -261,12 +323,12 @@ export function AccountView() {
             onChange={(event) => setSenha(event.target.value)}
           />
           <button className="btn login-submit" type="submit" disabled={pending}>
-            {pending ? "Salvando" : "Redefinir senha"}
+            {tx(pending ? "Salvando" : "Redefinir senha")}
           </button>
         </form>
         <p className="login-switch">
           <button type="button" onClick={() => open("entrar")}>
-            Entrar
+            {tx("Entrar")}
           </button>
         </p>
         {alertDialog}
@@ -277,37 +339,43 @@ export function AccountView() {
   if (mode === "criar") {
     return (
       <div className="login">
-        <h1>Criar conta</h1>
-        <form className="login-form" action={action}>
+        <h1>{tx("Criar conta")}</h1>
+        <form className="login-form" action={action} autoComplete="off">
           <input type="hidden" name="intent" value="register" />
           <label className="field">
-            <span>Nome</span>
-            <input name="nome" value={nome} onChange={(event) => setNome(event.target.value)} />
+            <span>{tx("Nome")}</span>
+            <input
+              name="nome"
+              autoComplete="off"
+              placeholder={tx("Digite o seu nome")}
+              value={nome}
+              onChange={(event) => setNome(event.target.value)}
+            />
           </label>
           <label className="field">
-            <span>E-mail</span>
+            <span>{tx("E-mail")}</span>
             <input
               name="email"
               type="email"
-              autoComplete="email"
-              placeholder="Digite o seu e-mail"
+              autoComplete="off"
+              placeholder={tx("Digite o seu e-mail")}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </label>
           <PasswordField
             name="senha"
-            autoComplete="new-password"
+            autoComplete="off"
             value={senha}
             onChange={(event) => setSenha(event.target.value)}
           />
           <button className="btn login-submit" type="submit" disabled={pending}>
-            {pending ? "Criando" : "Criar conta"}
+            {tx(pending ? "Criando" : "Criar conta")}
           </button>
         </form>
         {googleEnabled ? (
           <>
-            <p className="login-or">OU</p>
+            <p className="login-or">{tx("OU")}</p>
             <div className="login-providers">
               <button
                 className="login-entry login-entry-google"
@@ -316,15 +384,15 @@ export function AccountView() {
                 onClick={() => void onGoogle()}
               >
                 <IconGoogle />
-                <span>{entries[0]?.label || "Continuar com o Google"}</span>
+                <span>{tx(entries[0]?.label || "Continuar com o Google")}</span>
               </button>
             </div>
           </>
         ) : null}
         <p className="login-switch">
-          Já tem uma conta?{" "}
+          {tx("Já tem uma conta?")}{" "}
           <button type="button" onClick={() => open("entrar")}>
-            Entrar
+            {tx("Entrar")}
           </button>
         </p>
         {alertDialog}
@@ -334,16 +402,16 @@ export function AccountView() {
 
   return (
     <div className="login">
-      <h1>Fazer login</h1>
+      <h1>{tx("Fazer login")}</h1>
       <form className="login-form" action={action}>
         <input type="hidden" name="intent" value="login" />
         <label className="field">
-          <span>E-mail</span>
+          <span>{tx("E-mail")}</span>
           <input
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="Digite o seu e-mail"
+            placeholder={tx("Digite o seu e-mail")}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
@@ -356,16 +424,16 @@ export function AccountView() {
         />
         <p className="login-forgot">
           <button type="button" onClick={() => open("senha")}>
-            Esqueceu sua senha?
+            {tx("Esqueceu sua senha?")}
           </button>
         </p>
         <button className="btn login-submit" type="submit" disabled={pending}>
-          {pending ? "Entrando" : "Entrar"}
+          {tx(pending ? "Entrando" : "Entrar")}
         </button>
       </form>
       {googleEnabled ? (
         <>
-          <p className="login-or">OU</p>
+          <p className="login-or">{tx("OU")}</p>
           <div className="login-providers">
             <button
               className="login-entry login-entry-google"
@@ -374,15 +442,15 @@ export function AccountView() {
               onClick={() => void onGoogle()}
             >
               <IconGoogle />
-              <span>{googlePending ? "Abrindo Google…" : entries[0]?.label || "Continuar com o Google"}</span>
+              <span>{tx(googlePending ? "Abrindo Google…" : entries[0]?.label || "Continuar com o Google")}</span>
             </button>
           </div>
         </>
       ) : null}
       <p className="login-switch">
-        Ainda não tem uma conta?{" "}
+        {tx("Ainda não tem uma conta?")}{" "}
         <button type="button" onClick={() => open("criar")}>
-          Criar conta
+          {tx("Criar conta")}
         </button>
       </p>
       {alertDialog}

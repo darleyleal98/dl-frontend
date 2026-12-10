@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { searchPath } from "@/features/search/actions";
+import { useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 import { FilterSheet } from "@/features/catalog/components/FilterSheet";
 import { IconSort } from "@/features/shell/components/Icons";
@@ -18,6 +19,7 @@ import {
 import { formatPrice } from "@/shared/format";
 
 export function SearchPanel() {
+  const tx = useTx();
   const router = useRouter();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState("destaque");
@@ -73,7 +75,7 @@ export function SearchPanel() {
   }
 
   return (
-    <div id="busca" className="search-overlay" role="dialog" aria-label="Busca">
+    <div id="busca" className="search-overlay" role="dialog" aria-label={tx("Busca")}>
       <form
         className="search-form"
         id="busca-form"
@@ -83,13 +85,13 @@ export function SearchPanel() {
         }}
       >
         <label className="field">
-          <span>Nome ou categoria</span>
+          <span>{tx("Nome ou categoria")}</span>
           <input
             name="q"
             autoFocus
             value={term}
             onChange={(event) => setTerm(event.target.value)}
-            placeholder="Vela, linho, casa"
+            placeholder={tx("Vela, linho, casa")}
           />
         </label>
       </form>
@@ -104,11 +106,11 @@ export function SearchPanel() {
           ref={trigger}
         >
           <IconSort />
-          Filtros{active ? ` · ${active}` : ""}
+          {active ? tx("Filtros · {count}", { count: active }) : tx("Filtros")}
         </button>
         {term.trim() ? (
           <button className="text-btn" type="submit" form="busca-form">
-            Ver em página
+            {tx("Ver em página")}
           </button>
         ) : null}
       </div>
@@ -133,7 +135,7 @@ export function SearchPanel() {
       ) : null}
 
       {results.length === 0 ? (
-        <p className="empty">Nenhuma peça com esses critérios.</p>
+        <p className="empty">{tx("Nenhuma peça com esses critérios.")}</p>
       ) : (
         <ul className="suggest">
           {results.map((product) => (
@@ -141,9 +143,9 @@ export function SearchPanel() {
               <Link href={`/product/${product.slug}`}>
                 <img src={asset(product.images[0].src)} alt="" />
                 <span>
-                  <span className="suggest-name">{product.name}</span>
+                  <span className="suggest-name">{tx(product.name)}</span>
                   <span className="suggest-meta">
-                    {product.descriptor} · {formatPrice(priceOf(product))}
+                    {tx(product.descriptor)} · {formatPrice(priceOf(product))}
                   </span>
                 </span>
               </Link>

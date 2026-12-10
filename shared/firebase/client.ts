@@ -1,17 +1,17 @@
 "use client";
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
+import { browserLocalPersistence, getAuth, setPersistence, type Auth } from "firebase/auth";
 
-/** App Web Firebase `DL.` — chaves públicas do client SDK. */
+/** App Web Firebase. A chave pública do SDK não é credencial administrativa. */
 const firebaseWebConfig = {
-  apiKey: "AIzaSyCNs0YOPev1VoDspgfaGurPqqgHalMbfNY",
-  authDomain: "darleyleal.firebaseapp.com",
-  projectId: "darleyleal",
-  storageBucket: "darleyleal.firebasestorage.app",
-  messagingSenderId: "908396789712",
-  appId: "1:908396789712:web:0fc2857d930fe8d0cd03d5",
-} as const;
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyCNs0YOPev1VoDspgfaGurPqqgHalMbfNY",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "darleyleal.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "darleyleal",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "darleyleal.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "908396789712",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:908396789712:web:0fc2857d930fe8d0cd03d5",
+};
 
 export function isFirebaseWebConfigured(): boolean {
   return Boolean(
@@ -34,6 +34,7 @@ export function getFirebaseAuth(): Auth {
   }
   if (!auth) {
     auth = getAuth(app);
+    void setPersistence(auth, browserLocalPersistence);
   }
   return auth;
 }

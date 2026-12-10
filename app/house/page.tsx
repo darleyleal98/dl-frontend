@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tx } from "@/features/shell/i18n";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { getCategories, getProductsByCategory } from "@/features/catalog/queries";
 
@@ -13,18 +14,19 @@ export default function HousePage() {
   return (
     <div className="wrap page">
       <header className="page-intro">
-        <h1>A atmosfera dos pequenos detalhes.</h1>
+        <h1><Tx>A atmosfera dos pequenos detalhes.</Tx></h1>
         <p className="lede">
-          Uma casa também expressa personalidade. Os aromas, objetos, texturas e elementos que
-          escolhemos ajudam a construir ambientes que acolhem e refletem nossa maneira de viver.
+          <Tx>
+            Uma casa também expressa personalidade. Os aromas, objetos, texturas e elementos que escolhemos ajudam a construir ambientes que acolhem e refletem nossa maneira de viver.
+          </Tx>
         </p>
       </header>
       {groups.map((group) => (
         <section className="group" key={group.slug}>
           <header className="group-head">
-            <h2>{group.nav}</h2>
+            <h2><Tx>{group.nav}</Tx></h2>
             <Link className="text-link" href={`/category/${group.slug}`}>
-              Conheça a seleção.
+              <Tx>Conheça a seleção.</Tx>
             </Link>
           </header>
           <div className="product-grid">
@@ -36,7 +38,7 @@ export default function HousePage() {
       ))}
       <p className="editorial">
         <Link className="text-link" href="/category/vestuario">
-          Explore Vestir.
+          <Tx>Explore Vestir.</Tx>
         </Link>
       </p>
     </div>

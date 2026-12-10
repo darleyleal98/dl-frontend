@@ -6,11 +6,13 @@ import { FilterSheet } from "@/features/catalog/components/FilterSheet";
 import { IconGrid, IconList, IconSort } from "@/features/shell/components/Icons";
 import { facetOptions, filterProducts, sortProducts } from "@/features/catalog/queries";
 import type { Category, Product } from "@/features/catalog/types";
+import { Img, useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 
 type Selection = Record<string, string[]>;
 
 export function CatalogView({ category, products }: { category: Category; products: Product[] }) {
+  const tx = useTx();
   const [sort, setSort] = useState("destaque");
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
@@ -106,12 +108,12 @@ export function CatalogView({ category, products }: { category: Category; produc
   return (
     <div className="wrap page">
       <header className="page-intro">
-        <p className="kicker">{category.eyebrow}</p>
-        <h1>{category.name}</h1>
-        <p className="lede">{category.description}</p>
-        {category.sign ? <p>{category.sign}</p> : null}
+        <p className="kicker">{tx(category.eyebrow)}</p>
+        <h1>{tx(category.name)}</h1>
+        <p className="lede">{tx(category.description)}</p>
+        {category.sign ? <p>{tx(category.sign)}</p> : null}
       </header>
-      <img className="banner" src={asset(category.image)} alt={category.imageAlt} />
+      <Img className="banner" src={asset(category.image)} alt={category.imageAlt} />
 
       <div className="catalog">
         <div className="catalog-bar">
@@ -124,18 +126,18 @@ export function CatalogView({ category, products }: { category: Category; produc
             ref={trigger}
           >
             <IconSort />
-            Filtros{active ? ` · ${active}` : ""}
+            {active ? tx("Filtros · {count}", { count: active }) : tx("Filtros")}
           </button>
 
           <p className="fine" aria-live="polite">
-            {loading ? "Atualizando" : null}
+            {loading ? tx("Atualizando") : null}
           </p>
 
-          <div className="view-toggle" role="group" aria-label="Visualização">
+          <div className="view-toggle" role="group" aria-label={tx("Visualização")}>
             <button
               className="icon-btn"
               type="button"
-              aria-label="Ver em grade"
+              aria-label={tx("Ver em grade")}
               aria-pressed={view === "grade"}
               onClick={() => setView("grade")}
             >
@@ -144,7 +146,7 @@ export function CatalogView({ category, products }: { category: Category; produc
             <button
               className="icon-btn"
               type="button"
-              aria-label="Ver em lista"
+              aria-label={tx("Ver em lista")}
               aria-pressed={view === "lista"}
               onClick={() => setView("lista")}
             >
@@ -173,7 +175,7 @@ export function CatalogView({ category, products }: { category: Category; produc
         ) : null}
 
         {filtered.length === 0 ? (
-          <p className="empty">Nenhuma peça com esses critérios.</p>
+          <p className="empty">{tx("Nenhuma peça com esses critérios.")}</p>
         ) : (
           <div className={`product-grid${view === "lista" ? " is-list" : ""}`}>
             {filtered.slice(0, visible).map((product) => (
@@ -185,7 +187,7 @@ export function CatalogView({ category, products }: { category: Category; produc
         {visible < filtered.length ? (
           <div className="more">
             <button className="btn-ghost" type="button" onClick={loadMore} disabled={loading}>
-              Ver mais
+              {tx("Ver mais")}
             </button>
           </div>
         ) : null}

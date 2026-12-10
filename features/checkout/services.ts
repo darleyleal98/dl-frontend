@@ -1,5 +1,6 @@
 import { ILLUSTRATIVE_SHIPPING_CENTS } from "@/shared/format";
 import { onlyDigits } from "@/features/checkout/masks";
+import { paymentBody, safeHttps } from "@/shared/security";
 
 export const serviceRoutes = {
   postalCode: "https://viacep.com.br/ws/{postalCode}/json/",
@@ -60,7 +61,9 @@ export async function lookupPostalCode(postalCode: string): Promise<PostalLookup
 
 export async function quoteShipping({ leadDays = 0 }: { leadDays?: number } = {}): Promise<ShippingMethod[]> {
   if (serviceRoutes.shipping) {
-    const response = await fetch(serviceRoutes.shipping, {
+    const shippingUrl = safeHttps(serviceRoutes.shipping);
+    if (!shippingUrl) throw new Error("Não foi possível consultar a entrega.");
+    const response = await fetch(shippingUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ leadDays }),
@@ -79,22 +82,12 @@ export async function quoteShipping({ leadDays = 0 }: { leadDays?: number } = {}
 export async function submitPayment(
   payment: { method?: string; cardNumber?: string; holder?: string; expiry?: string; code?: string } | null
 ) {
-  if (!serviceRoutes.payment) return null;
-  const response = await fetch(serviceRoutes.payment, {
+  const paymentUrl = safeHttps(serviceRoutes.payment);
+  if (!paymentUrl) return null;
+  const response = await fetch(paymentUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      method: payment?.method,
-      card:
-        payment?.method === "card"
-          ? {
-              number: onlyDigits(payment.cardNumber),
-              holder: payment.holder,
-              expiry: payment.expiry,
-              code: payment.code,
-            }
-          : undefined,
-    }),
+    body: JSON.stringify(paymentBody(payment?.method)),
   });
   if (!response.ok) throw new Error("Não foi possível concluir o pagamento.");
   const data = (await response.json()) as { code?: string; line?: string; url?: string };
@@ -102,6 +95,6 @@ export async function submitPayment(
     method: payment?.method,
     code: data.code || "",
     line: data.line || "",
-    url: data.url || "",
+    url: safeHttps(data.url || ""),
   };
 }

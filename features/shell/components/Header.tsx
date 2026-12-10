@@ -3,39 +3,76 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { isAdminRole } from "@/features/admin/access";
+import { ACCOUNT_UPDATED_EVENT, SESSION_CLEARED_EVENT } from "@/features/account/session";
 import { SearchPanel } from "@/features/search/components/SearchPanel";
 import { Logo } from "@/features/shell/components/Logo";
-import { IconAccount, IconBag, IconHeart, IconMenu, IconSearch } from "@/features/shell/components/Icons";
+import { defaultLayout, LAYOUT_EVENT, readLayout, type LayoutLink } from "@/features/shell/layout";
+import { IconAccount, IconBag, IconHeart, IconInstagram, IconMail, IconMenu, IconSearch } from "@/features/shell/components/Icons";
 import { getCategories } from "@/features/catalog/queries";
 import { useStore } from "@/features/shell/providers";
+import { useTx } from "@/features/shell/i18n";
+import { readAccount } from "@/shared/api/storage";
+import { social } from "@/features/shell/social";
 
 const houseCategories = getCategories().filter((category) => category.line === "casa");
 
-const links: { href: string; label: string; sub?: boolean }[] = [
-  { href: "/house", label: "Casa" },
-  ...houseCategories.map((category) => ({
-    href: `/category/${category.slug}`,
-    label: category.nav,
-    sub: true,
-  })),
-  { href: "/category/vestuario", label: "Vestir" },
-  { href: "/about", label: "Sobre" },
-  { href: "/account", label: "Conta" },
-  { href: "/favorites", label: "Favoritos" },
-  { href: "/contact", label: "Contato" },
-];
-
 export function Header() {
+  const tx = useTx();
   const pathname = usePathname();
   const { count, ready } = useStore();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [sub, setSub] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const opening = defaultLayout();
+  const [menuLinks, setMenuLinks] = useState<LayoutLink[]>(opening.menu);
+  const [accountLinks, setAccountLinks] = useState<LayoutLink[]>(opening.account);
+  const [aboutLinks, setAboutLinks] = useState<LayoutLink[]>(opening.about);
   const subHeld = useRef(false);
+
+  function closeMenu() {
+    setMenu(false);
+    setSub(false);
+  }
+
+  function openMenu() {
+    setSearch(false);
+    setMenu(true);
+  }
+
+  function dismissMenu() {
+    closeMenu();
+  }
 
   useEffect(() => {
     setMenu(false);
     setSearch(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    function sync() {
+      const layout = readLayout();
+      setMenuLinks(layout.menu);
+      setAccountLinks(layout.account);
+      setAboutLinks(layout.about);
+    }
+    sync();
+    window.addEventListener(LAYOUT_EVENT, sync);
+    return () => window.removeEventListener(LAYOUT_EVENT, sync);
+  }, []);
+
+  useEffect(() => {
+    function sync() {
+      setAdmin(isAdminRole(readAccount()?.role));
+    }
+    sync();
+    window.addEventListener(ACCOUNT_UPDATED_EVENT, sync);
+    window.addEventListener(SESSION_CLEARED_EVENT, sync);
+    return () => {
+      window.removeEventListener(ACCOUNT_UPDATED_EVENT, sync);
+      window.removeEventListener(SESSION_CLEARED_EVENT, sync);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -45,11 +82,9 @@ export function Header() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenu(false);
-        setSearch(false);
-        setSub(false);
-      }
+      if (event.key !== "Escape") return;
+      setSearch(false);
+      closeMenu();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -85,20 +120,20 @@ export function Header() {
             aria-expanded={menu}
             aria-controls="menu"
             onClick={() => {
-              setMenu((open) => !open);
-              setSearch(false);
+              if (menu) dismissMenu();
+              else openMenu();
             }}
           >
             <IconMenu open={menu} />
-            <span className="sr">{menu ? "Fechar menu" : "Abrir menu"}</span>
+            <span className="sr">{menu ? tx("Fechar menu") : tx("Abrir menu")}</span>
           </button>
         </div>
-        <Link href="/" className="header-logo" aria-label="Darley Leal, início">
+        <Link href="/" className="header-logo" aria-label={tx("Darley Leal, início")}>
           <Logo variant="horizontal" />
         </Link>
         <div className="header-tools">
           <button
-            className="icon-btn"
+            className="icon-btn header-search"
             type="button"
             aria-expanded={search}
             aria-controls="busca"
@@ -108,18 +143,22 @@ export function Header() {
             }}
           >
             <IconSearch />
-            <span className="sr">Buscar</span>
+            <span className="sr">{tx("Buscar")}</span>
           </button>
-          <Link className="icon-btn only-desk" href="/account" aria-label="Conta">
+          <Link className="icon-btn only-desk" href="/account" aria-label={tx("Conta")}>
             <IconAccount />
           </Link>
-          <Link className="icon-btn only-desk" href="/favorites" aria-label="Favoritos">
+          <Link className="icon-btn only-desk" href="/favorites" aria-label={tx("Favoritos")}>
             <IconHeart />
           </Link>
           <Link
-            className="icon-btn"
+            className="icon-btn header-bag"
             href="/cart"
-            aria-label={ready ? `Sacola, ${count} ${count === 1 ? "item" : "itens"}` : "Sacola"}
+            aria-label={
+              ready && count > 0
+                ? tx(count === 1 ? "Sacola, {count} item" : "Sacola, {count} itens", { count })
+                : tx("Sacola")
+            }
           >
             <IconBag />
             {ready && count > 0 ? <span className="bag-count">{count}</span> : null}
@@ -127,7 +166,7 @@ export function Header() {
         </div>
       </div>
 
-      <nav className="desk-nav" aria-label="Principal">
+      <nav className="desk-nav" aria-label={tx("Principal")}>
         <div
           className="nav-item"
           onMouseEnter={openSub}
@@ -143,7 +182,7 @@ export function Header() {
             aria-expanded={sub}
             onClick={chooseSub}
           >
-            Casa
+            {tx("Casa")}
           </Link>
           <div className={`nav-sub${sub ? " is-open" : ""}`}>
             {houseCategories.map((category) => (
@@ -152,27 +191,94 @@ export function Header() {
                 href={`/category/${category.slug}`}
                 onClick={chooseSub}
               >
-                {category.nav}
+                {tx(category.nav)}
               </Link>
             ))}
           </div>
         </div>
         <Link href="/category/vestuario" aria-current={current("/category/vestuario") ? "page" : undefined}>
-          Vestir
+          {tx("Vestir")}
         </Link>
         <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>
-          Sobre
+          {tx("Sobre")}
         </Link>
+        {admin ? (
+          <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
+            {tx("Administração")}
+          </Link>
+        ) : null}
       </nav>
 
       {menu ? (
-        <nav id="menu" className="mobile-nav" aria-label="Menu">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className={link.sub ? "mobile-sub" : undefined}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="menu-layer">
+          <button className="menu-scrim" type="button" aria-label={tx("Fechar menu")} onClick={dismissMenu} />
+          <nav id="menu" className="mobile-nav" aria-label={tx("Menu")}>
+            <p className="menu-brand">DL.</p>
+            <div className="menu-scroll">
+              <p className="menu-label is-lead">{tx("Menu")}</p>
+              {menuLinks.map((link) => (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  className="menu-link"
+                  aria-current={link.id !== "news" && pathname === link.href ? "page" : undefined}
+                >
+                  {tx(link.label)}
+                </Link>
+              ))}
+              <div className="menu-gap" />
+              <p className="menu-label">{tx("Minha conta")}</p>
+              {accountLinks.map((link) => (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  className="menu-link"
+                  aria-current={
+                    link.id === "preferences"
+                      ? pathname === "/preferences" || pathname.startsWith("/preferences/")
+                        ? "page"
+                        : undefined
+                      : pathname === link.href
+                        ? "page"
+                        : undefined
+                  }
+                >
+                  {tx(link.label)}
+                </Link>
+              ))}
+              <div className="menu-gap" />
+              <p className="menu-label">{tx("Sobre")}</p>
+              {aboutLinks.map((link) => (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  className="menu-link"
+                  aria-current={pathname === link.href ? "page" : undefined}
+                >
+                  {tx(link.label)}
+                </Link>
+              ))}
+              {admin ? (
+                <Link href="/admin" className="menu-link" aria-current={pathname === "/admin" ? "page" : undefined}>
+                  {tx("Administração")}
+                </Link>
+              ) : null}
+            </div>
+            <div className="menu-foot">
+              <p className="menu-copy">© {new Date().getFullYear()} Darley Leal</p>
+              <div className="menu-icons">
+                {social.map((item) => (
+                  <a key={item.id} className="icon-btn" href={item.href} aria-label={item.label} target="_blank" rel="noreferrer">
+                    <IconInstagram />
+                  </a>
+                ))}
+                <Link className="icon-btn" href="/contact" aria-label={tx("E-mail")}>
+                  <IconMail />
+                </Link>
+              </div>
+            </div>
+          </nav>
+        </div>
       ) : null}
 
       {search ? <SearchPanel /> : null}

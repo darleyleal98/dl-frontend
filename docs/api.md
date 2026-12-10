@@ -98,3 +98,82 @@ Ajuste de estoque pelo painel grava `stock_movements` com motivo `ajuste`. Publi
 - Webhook repetido não duplica efeito.
 - Rota `/admin` sem sessão responde 401 e com papel insuficiente responde 403.
 - UF sem faixa de frete responde 409.
+
+## 7. Endpoints consumidos pelos clientes
+
+Base: `https://dl-backend-je3n.onrender.com/api/v1`. Os caminhos abaixo são relativos a essa base.
+
+| Cliente | Ponto de configuração |
+|---|---|
+| Site | `NEXT_PUBLIC_API_BASE_URL`, com padrão em `shared/api/client.ts`; inclui `/api/v1` |
+| App | `ApiConfig.baseUrl` e `ApiConfig.API_PREFIX` em `data/remote/ApiConfig.kt` |
+
+As chamadas JSON do site passam por `apiFetch` e o envio de arquivo por `apiUpload` (`shared/api/client.ts`). Todas as do app passam por `DlApiClient` (`data/remote/DlApiClient.kt`). Os dois renovam a sessão em `POST /auth/refresh` ao receber 401 e repetem a requisição uma vez.
+
+### 7.1 Site
+
+| Método | Endpoint | Função | Chamada em |
+|---|---|---|---|
+| POST | `/auth/login` | `login` (`features/account/api.ts`) | `features/account/actions.ts` |
+| POST | `/auth/register` | `register` | `features/account/actions.ts` |
+| POST | `/auth/firebase` | `sessionFromFirebase` | `features/account/google.ts` |
+| POST | `/auth/refresh` | `refreshAccessToken` | `shared/api/client.ts` |
+| POST | `/auth/logout` | `logoutRemote` | `features/account/components/AccountView.tsx` |
+| POST | `/auth/forgot-password` | `forgotPassword` | `features/account/actions.ts` |
+| POST | `/auth/reset-password` | `resetPassword` | `features/account/actions.ts` |
+| GET | `/me` | `fetchMe` | `features/account/components/AuthGate.tsx`, `features/admin/components/AdminView.tsx` |
+| GET | `/home` | `fetchPublicHome` | `features/home/components/PublicHome.tsx` |
+| GET | `/admin/home/sections` | `fetchHomeSections` | `features/admin/components/LayoutBoard.tsx` |
+| POST | `/admin/home/sections` | `createHomeSection`, `duplicateHomeSection` | `features/admin/components/LayoutBoard.tsx` |
+| PATCH | `/admin/home/sections/{id}` | `patchHomeSection` | `features/admin/components/LayoutBoard.tsx` |
+| PATCH | `/admin/home/reorder` | `reorderHomeSections` | `features/admin/components/LayoutBoard.tsx` |
+| GET | `/admin/products` | `fetchAdminOptions` | `features/admin/components/SectionEditor.tsx` |
+| GET | `/admin/categories` | `fetchAdminOptions` | `features/admin/components/SectionEditor.tsx` |
+| GET | `/admin/collections` | `fetchAdminOptions` | `features/admin/components/SectionEditor.tsx` |
+| POST | `/admin/media/upload?folder=home` | `uploadMedia` | `features/admin/components/SectionEditor.tsx` |
+
+`POST /admin/media/upload` usa `multipart/form-data`, campo `file`, com o mesmo bearer de `apiFetch`. A consulta `folder` vale `home`. A tela lê `{ id, public_url, content_type, byte_size, width, height, folder, created_at }` e usa `public_url` como endereço da imagem. Papel `admin` ou `superadmin` em `GET /me` mantém `/admin` aberta. Sem sessão, 401 ou 403, a rota abre `/account`. Arquivo que não seja JPEG, PNG ou WebP, ou que passe de 5 MB, não sai do navegador.
+
+`PATCH /admin/home/reorder` envia `{ ordered_ids }`, a lista completa. `PATCH /admin/home/sections/{id}` envia só os campos alterados. O `payload` é um objeto por `component_type`: `hero_banner`, `editorial_text`, `image_section`, `product_carousel`, `collection_grid`, `category_section`, `promotional_banner` ou `line_cards`. Texto de bloco é `{ pt, en }`. A resposta não é interpretada como HTML.
+
+Fora da API da loja, `lookupPostalCode` em `features/checkout/services.ts` consulta `serviceRoutes.postalCode` (ViaCEP), chamado por `features/checkout/components/CheckoutView.tsx`. `serviceRoutes.shipping` e `serviceRoutes.payment` estão vazios: frete é local e pagamento não é enviado. Catálogo, favoritos, sacola, pedido e contato não chamam a API.
+
+### 7.2 App
+
+Caminhos relativos a `dl_mobile/shared/src/commonMain/kotlin/com/darleyleal/dl/`.
+
+| Método | Endpoint | Função em `DlApiClient` | Chamada em |
+|---|---|---|---|
+| POST | `/auth/register` | `register` | `data/repository/ApiAuthRepository.kt` |
+| POST | `/auth/login` | `login` | `data/repository/ApiAuthRepository.kt` |
+| POST | `/auth/firebase` | `firebaseSession` | `data/repository/ApiAuthRepository.kt` |
+| POST | `/auth/refresh` | `refresh` | `data/remote/DlApiClient.kt` |
+| POST | `/auth/logout` | `logout` | `data/repository/ApiAuthRepository.kt` |
+| POST | `/auth/forgot-password` | `forgotPassword` | `data/repository/ApiAuthRepository.kt` |
+| GET | `/auth/me` | `me` | `data/repository/ApiAuthRepository.kt` |
+| GET | `/categories` | `listCategories` | `data/repository/RemoteCatalogRepository.kt` |
+| GET | `/products` | `listProducts` | `data/repository/RemoteCatalogRepository.kt` |
+| GET | `/products/{slug}` | `getProduct` | `data/repository/RemoteCatalogRepository.kt` |
+| GET | `/products/{slug}/related` | `relatedProducts` | `data/repository/RemoteCatalogRepository.kt` |
+| GET | `/home` | `getHome` | `data/repository/RemoteCatalogRepository.kt` |
+| GET | `/cart` | `getCart` | `presentation/store/StoreViewModel.kt` |
+| POST | `/cart/items` | `addCartItem` | `presentation/store/StoreViewModel.kt` |
+| PATCH | `/cart/items/{item_id}` | `patchCartItem` | `presentation/store/StoreViewModel.kt` |
+| DELETE | `/cart/items/{item_id}` | `deleteCartItem` | `presentation/store/StoreViewModel.kt` |
+| DELETE | `/cart` | `clearCart` | declarada, sem chamada |
+| GET | `/me/favorites` | `listFavorites` | `presentation/store/StoreViewModel.kt` |
+| POST | `/me/favorites/{product_id}` | `addFavorite` | `presentation/store/StoreViewModel.kt` |
+| DELETE | `/me/favorites/{product_id}` | `removeFavorite` | `presentation/store/StoreViewModel.kt` |
+| POST | `/shipping/quote` | `quoteShipping` | `presentation/store/StoreViewModel.kt` |
+| POST | `/orders` | `createOrder`, com `Idempotency-Key` | `presentation/store/StoreViewModel.kt` |
+| GET | `/me/orders` | `listOrders` | `presentation/store/StoreViewModel.kt` |
+| GET | `/me/orders/{order_id}` | `getOrder` | `presentation/store/StoreViewModel.kt` |
+
+O app não chama `/auth/reset-password`.
+
+### 7.3 Divergências entre os clientes
+
+- Sessão: o site lê `GET /me`; o app lê `GET /auth/me`.
+- Sacola, favoritos, frete e pedido: o app usa a API; o site usa `localStorage` e cotação local.
+- O site chama as rotas `/admin/home`, `/admin/products`, `/admin/categories`, `/admin/collections` e `/admin/media/upload`. O app não chama `/admin`.
+- Webhooks não são chamados por nenhum dos dois clientes.

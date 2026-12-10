@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTx } from "@/features/shell/i18n";
 
 type DlDialogProps = {
   title: string;
@@ -19,6 +20,9 @@ export function DlDialog({
   onConfirm,
   onDismiss,
 }: DlDialogProps) {
+  const tx = useTx();
+  const confirm = tx(confirmLabel);
+  const dismiss = dismissLabel ? tx(dismissLabel) : "";
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -43,19 +47,19 @@ export function DlDialog({
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="dl-dialog-title" className="dl-dialog-title">
-          {title}
+          {tx(title)}
         </h2>
         <p id="dl-dialog-message" className="dl-dialog-message">
-          {message}
+          {tx(message)}
         </p>
         <div className="dl-dialog-actions">
           {dismissLabel ? (
             <button className="btn-ghost dl-dialog-btn" type="button" onClick={onDismiss}>
-              {dismissLabel}
+              {dismiss}
             </button>
           ) : null}
           <button className="btn dl-dialog-btn" type="button" onClick={onConfirm}>
-            {confirmLabel}
+            {confirm}
           </button>
         </div>
       </div>
