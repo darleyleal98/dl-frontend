@@ -40,7 +40,7 @@ Critério de aceite: a API sobe local, responde `/health` e o banco aceita migra
 
 ## 3. Etapa 3 — Catálogo no servidor
 
-Estado: não iniciada.
+Estado: em andamento. Passos 5 e 6 implementados no site: `features/catalog/remote.ts` lê `GET /categories`, `GET /products` e `GET /products/{slug}` com sessão, e `queries.ts` serve esse catálogo às páginas com as mesmas assinaturas. Sem API, a tela mostra "Não foi possível carregar as peças." com Tentar de novo. As categorias da marca em `data.ts` seguem no menu, no rodapé e nas linhas da home. Pendente para o aceite: filtros por faceta nas categorias da API e peças próximas lidas de `/products/{slug}/related`.
 
 Objetivo: a vitrine ler do PostgreSQL o mesmo conteúdo que hoje lê do arquivo local.
 

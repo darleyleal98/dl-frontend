@@ -2,7 +2,8 @@ export const STEP_IDS = ["buyer", "address", "delivery", "payment"] as const;
 
 export type StepId = (typeof STEP_IDS)[number];
 
-export type Buyer = { name: string; email: string; phone: string };
+/** `cpf` só é pedido quando a cobrança é feita pela API. */
+export type Buyer = { name: string; email: string; phone: string; cpf?: string };
 
 export type Address = {
   postalCode: string;
@@ -38,7 +39,7 @@ export const STATES = [
 
 export function emptyCheckout(): Checkout {
   return {
-    buyer: { name: "", email: "", phone: "" },
+    buyer: { name: "", email: "", phone: "", cpf: "" },
     address: {
       postalCode: "",
       street: "",

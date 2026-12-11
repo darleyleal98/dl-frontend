@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { saveAccount } from "@/features/account/actions";
 import { friendlyAccountError, isMissingAccount, isUnknownLogin, MISSING_ACCOUNT_MESSAGE } from "@/features/account/errors";
 import { hasSession, loginPath, needsSession, readReturnPath } from "@/features/account/session";
+import { validateRegistration } from "@/features/account/validate";
 import { ApiError } from "@/shared/api/client";
 import { clearSession, persistAuth, readAccessToken, readAccount, readRefreshToken } from "@/shared/api/storage";
 import { setOnline } from "./setup";
@@ -93,6 +94,30 @@ describe("conta", () => {
       expect(result.error).toBe(MISSING_ACCOUNT_MESSAGE);
       expect(result.error.toLowerCase()).not.toContain("localhost");
     }
+  });
+
+  it("valida e-mail, senha e confirmação ao criar conta", async () => {
+    expect(validateRegistration({ email: "", senha: "", confirmar: "" })).toEqual({
+      email: "Informe o e-mail.",
+      senha: "A senha deve ter entre 6 e 20 caracteres.",
+      confirmar: "Confirme a senha.",
+    });
+    expect(validateRegistration({ email: "ana@exemplo", senha: "segredo1", confirmar: "segredo2" })).toEqual({
+      email: "Informe um e-mail válido.",
+      confirmar: "As senhas não são iguais.",
+    });
+    expect(validateRegistration({ email: "ana@example.com", senha: "segredo1", confirmar: "segredo1" })).toEqual({});
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const form = new FormData();
+    form.set("intent", "register");
+    form.set("email", "ana@example.com");
+    form.set("senha", "segredo1");
+    form.set("confirmar", "segredo2");
+    const result = await saveAccount(null, form);
+    expect(result).toEqual({ ok: false, error: "As senhas não são iguais." });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("não diz sem conexão quando o navegador está online", () => {

@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes } from "react";
 import { STATES, STEP_IDS } from "@/features/checkout/models";
 import type { Address, Buyer, Payment } from "@/features/checkout/models";
-import { maskCard, maskCode, maskExpiry, maskPhone, maskPostalCode } from "@/features/checkout/masks";
+import { maskCard, maskCode, maskCpf, maskExpiry, maskPhone, maskPostalCode } from "@/features/checkout/masks";
 import type { ShippingMethod } from "@/features/checkout/services";
 import { useTx } from "@/features/shell/i18n";
 import { formatPrice } from "@/shared/format";
@@ -84,10 +84,12 @@ export function BuyerStep({
   buyer,
   errors,
   onChange,
+  askCpf = false,
 }: {
   buyer: Buyer;
   errors: Record<string, string>;
   onChange: (value: Buyer) => void;
+  askCpf?: boolean;
 }) {
   const tx = useTx();
   function patch(partial: Partial<Buyer>) {
@@ -124,6 +126,18 @@ export function BuyerStep({
         error={errors.phone}
         onChange={(value) => patch({ phone: maskPhone(value) })}
       />
+      {askCpf ? (
+        <Field
+          id="cpf"
+          label="CPF"
+          value={buyer.cpf || ""}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="000.000.000-00"
+          error={errors.cpf}
+          onChange={(value) => patch({ cpf: maskCpf(value) })}
+        />
+      ) : null}
     </div>
   );
 }
@@ -313,28 +327,41 @@ export function ChargeDetails({ charge }: { charge: Charge }) {
   return null;
 }
 
+const allMethods: [string, string][] = [
+  ["card", "Cartão de crédito"],
+  ["pix", "Pix"],
+  ["boleto", "Boleto"],
+];
+
 export function PaymentStep({
   payment,
   errors,
   onChange,
   charge,
+  methods = allMethods,
+  totalCents,
 }: {
   payment: Payment;
   errors: Record<string, string>;
   onChange: (value: Payment) => void;
   charge: Charge;
+  /** Com cobrança pela API, só as formas habilitadas no backend. */
+  methods?: [string, string][];
+  totalCents?: number;
 }) {
   const tx = useTx();
   function patch(partial: Partial<Payment>) {
     onChange({ ...payment, ...partial });
   }
+  const offersCard = methods.some(([id]) => id === "card");
   return (
     <div>
-      {[
-        ["card", "Cartão de crédito"],
-        ["pix", "Pix"],
-        ["boleto", "Boleto"],
-      ].map(([id, label]) => (
+      {totalCents !== undefined ? (
+        <p className="pay-total">
+          {tx("Total")} <strong>{formatPrice(totalCents)}</strong>
+        </p>
+      ) : null}
+      {methods.map(([id, label]) => (
         <label className="pay-option" key={id}>
           <input
             type="radio"
@@ -347,7 +374,13 @@ export function PaymentStep({
         </label>
       ))}
       {errors.method ? <p className="form-error">{tx(errors.method)}</p> : null}
-      {payment.method === "card" ? (
+      {payment.method === "pix" && totalCents !== undefined ? (
+        <p className="fine">{tx("Ao concluir, o código Pix aparece na próxima tela.")}</p>
+      ) : null}
+      {payment.method === "credit_card" ? (
+        <p className="fine">{tx("Ao concluir, você digita o cartão na página de pagamento, fora do site.")}</p>
+      ) : null}
+      {offersCard && payment.method === "card" ? (
         <div className="form-grid pay-panel">
           <Field
             id="cardNumber"

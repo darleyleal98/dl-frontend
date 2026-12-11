@@ -1,12 +1,16 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { canBuy, getProductById, isOnDemand } from "@/features/catalog/queries";
+import { canBuy, catalogSettled, getProductById, isOnDemand, type CatalogStatus } from "@/features/catalog/queries";
+import { loadCatalog, resetCatalog } from "@/features/catalog/remote";
+import { useCatalog } from "@/features/catalog/useCatalog";
+import { ACCOUNT_UPDATED_EVENT, SESSION_CLEARED_EVENT } from "@/features/account/session";
 import { LanguageProvider, TitleSync, Tx } from "@/features/shell/i18n";
 import type { CartLine, DetailedLine, Product } from "@/features/catalog/types";
 
 type StoreValue = {
   ready: boolean;
+  catalog: CatalogStatus;
   cart: DetailedLine[];
   count: number;
   favorites: string[];
@@ -36,27 +40,54 @@ function read<T>(key: string, fallback: T): T {
 export function Providers({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const cartRef = useRef(cart);
+  const catalog = useCatalog();
+  const ready = loaded && catalogSettled(catalog.status);
 
   useEffect(() => {
     setCart(read(CART_KEY, []));
     setFavorites(read(FAV_KEY, []));
-    setReady(true);
+    setLoaded(true);
   }, []);
+
+  useEffect(() => {
+    const load = () => void loadCatalog();
+    load();
+    window.addEventListener(ACCOUNT_UPDATED_EVENT, load);
+    window.addEventListener(SESSION_CLEARED_EVENT, resetCatalog);
+    return () => {
+      window.removeEventListener(ACCOUNT_UPDATED_EVENT, load);
+      window.removeEventListener(SESSION_CLEARED_EVENT, resetCatalog);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || catalog.status !== "ready") return;
+    setCart((prev) => {
+      const next = prev.filter((line) =>
+        getProductById(line.productId)?.variants.some((variant) => variant.id === line.variantId),
+      );
+      return next.length === prev.length ? prev : next;
+    });
+    setFavorites((prev) => {
+      const next = prev.filter((id) => getProductById(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [loaded, catalog]);
 
   useEffect(() => {
     cartRef.current = cart;
   }, [cart]);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  }, [cart, ready]);
+    if (loaded) localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }, [cart, loaded]);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
-  }, [favorites, ready]);
+    if (loaded) localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+  }, [favorites, loaded]);
 
   useEffect(() => {
     function onStorage(event: StorageEvent) {
@@ -165,6 +196,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const value = {
     ...api,
     ready,
+    catalog: catalog.status,
     cart: detailed,
     count,
     favorites,
@@ -176,6 +208,14 @@ export function Providers({ children }: { children: ReactNode }) {
       <TitleSync />
       <StoreContext.Provider value={value}>
         {children}
+        {catalog.status === "error" ? (
+          <div className="catalog-error" role="alert">
+            <Tx>Não foi possível carregar as peças.</Tx>
+            <button type="button" className="text-btn" onClick={() => void loadCatalog(true)}>
+              <Tx>Tentar de novo</Tx>
+            </button>
+          </div>
+        ) : null}
         {toast ? (
           <div className="toast" role="status" key={toast.id}>
             <Tx>{toast.message}</Tx>

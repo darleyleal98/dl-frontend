@@ -2,8 +2,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { logoutRemote, sessionFromFirebase } from "@/features/account/api";
 import { googleLoginError } from "@/features/account/errors";
 import { hasSession } from "@/features/account/session";
-import { ApiError, apiFetch, restoreSession } from "@/shared/api/client";
-import { clearSession, persistAuth, readAccessToken, readAccount, readRefreshToken } from "@/shared/api/storage";
+import { ApiError, apiFetch, REQUEST_TIMEOUT_MS, RequestTimeoutError, restoreSession } from "@/shared/api/client";
+import { toFlowError } from "@/features/payments/api";
+import {
+  clearSession,
+  persistAuth,
+  readAccessToken,
+  readAccount,
+  readRefreshToken,
+  readSessionStart,
+  writeTokens,
+} from "@/shared/api/storage";
+
+/** Simula recarregar a página: o access token em memória some, o resto fica. */
+function setAccessForTest(value: null) {
+  const stored = JSON.parse(localStorage.getItem("dl-tokens")!);
+  writeTokens({ access_token: value as unknown as string, refresh_token: stored.refresh_token }, stored.started_at);
+}
 import type { TokenResponse } from "@/shared/api/types";
 
 function tokens(access: string, refresh: string, name = "Ana Lima"): TokenResponse {
@@ -45,10 +60,40 @@ afterEach(() => {
 });
 
 describe("sessão", () => {
-  it("guarda só o refresh token no navegador", () => {
+  it("guarda só o refresh token e a hora do login no navegador", () => {
     persistAuth(tokens("a1", "r1"));
     expect(readAccessToken()).toBe("a1");
-    expect(JSON.parse(localStorage.getItem("dl-tokens")!)).toEqual({ refresh_token: "r1" });
+    const stored = JSON.parse(localStorage.getItem("dl-tokens")!);
+    expect(Object.keys(stored).sort()).toEqual(["refresh_token", "started_at"]);
+    expect(stored.refresh_token).toBe("r1");
+  });
+
+  it("a sessão termina 24 h depois do login, mesmo com refresh", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+      persistAuth(tokens("a1", "r1"), { provider: "google" });
+      const login = readSessionStart();
+      vi.setSystemTime(new Date("2026-12-11T20:00:00Z"));
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json(tokens("a2", "r2"))));
+      setAccessForTest(null);
+      expect(await restoreSession()).toBe(true);
+      expect(readSessionStart()).toBe(login);
+      expect(hasSession()).toBe(true);
+      vi.setSystemTime(new Date("2026-12-12T10:00:01Z"));
+      expect(hasSession()).toBe(false);
+      expect(readAccessToken()).toBeNull();
+      expect(localStorage.getItem("dl-tokens")).toBeNull();
+      expect(localStorage.getItem("dl-conta")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sessão gravada antes do prazo ganha a hora atual e não cai", () => {
+    localStorage.setItem("dl-tokens", JSON.stringify({ refresh_token: "r9" }));
+    expect(readRefreshToken()).toBe("r9");
+    expect(typeof JSON.parse(localStorage.getItem("dl-tokens")!).started_at).toBe("number");
   });
 
   it("descarta access token e marcador antigos gravados no navegador", () => {
@@ -173,6 +218,51 @@ describe("sessão", () => {
     );
     const session = await sessionFromFirebase("id-token-google");
     expect(session.user.full_name).toBe("Ana Lima");
+  });
+});
+
+describe("prazo das chamadas à API", () => {
+  function hanging() {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+          }),
+      ),
+    );
+  }
+
+  it("falha depois do prazo em vez de esperar para sempre", async () => {
+    vi.useFakeTimers();
+    try {
+      hanging();
+      const call = apiFetch("/shipping/quote", { method: "POST", body: {}, auth: false });
+      const outcome = expect(call).rejects.toBeInstanceOf(RequestTimeoutError);
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      await outcome;
+      expect(toFlowError(await call.catch((error) => error)).message).toBe(
+        "A loja não respondeu. Tente de novo em instantes.",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refresh sem resposta mantém a sessão e não trava", async () => {
+    vi.useFakeTimers();
+    try {
+      persistAuth(tokens("a1", "r1"));
+      setAccessForTest(null);
+      hanging();
+      const restored = restoreSession();
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      expect(await restored).toBe(false);
+      expect(hasSession()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

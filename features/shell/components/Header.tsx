@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { isAdminRole } from "@/features/admin/access";
-import { ACCOUNT_UPDATED_EVENT, SESSION_CLEARED_EVENT } from "@/features/account/session";
+import { ACCOUNT_UPDATED_EVENT, hasSession, loginPath, SESSION_CLEARED_EVENT } from "@/features/account/session";
+import { DlDialog } from "@/features/shell/components/DlDialog";
 import { SearchPanel } from "@/features/search/components/SearchPanel";
 import { Logo } from "@/features/shell/components/Logo";
 import { defaultLayout, LAYOUT_EVENT, readLayout, type LayoutLink } from "@/features/shell/layout";
@@ -25,6 +26,9 @@ export function Header() {
   const [search, setSearch] = useState(false);
   const [sub, setSub] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [signIn, setSignIn] = useState(false);
+  const router = useRouter();
   const opening = defaultLayout();
   const [menuLinks, setMenuLinks] = useState<LayoutLink[]>(opening.menu);
   const [accountLinks, setAccountLinks] = useState<LayoutLink[]>(opening.account);
@@ -65,6 +69,7 @@ export function Header() {
   useEffect(() => {
     function sync() {
       setAdmin(isAdminRole(readAccount()?.role));
+      setSignedIn(hasSession());
     }
     sync();
     window.addEventListener(ACCOUNT_UPDATED_EVENT, sync);
@@ -145,7 +150,18 @@ export function Header() {
             <IconSearch />
             <span className="sr">{tx("Buscar")}</span>
           </button>
-          <Link className="icon-btn only-desk" href="/account" aria-label={tx("Conta")}>
+          <Link
+            className="icon-btn only-desk"
+            href="/account"
+            aria-label={tx("Conta")}
+            onClick={(event) => {
+              if (signedIn) return;
+              event.preventDefault();
+              setSearch(false);
+              closeMenu();
+              setSignIn(true);
+            }}
+          >
             <IconAccount />
           </Link>
           <Link className="icon-btn only-desk" href="/favorites" aria-label={tx("Favoritos")}>
@@ -282,6 +298,19 @@ export function Header() {
       ) : null}
 
       {search ? <SearchPanel /> : null}
+      {signIn ? (
+        <DlDialog
+          title="Entre na sua conta"
+          message="Entre para ver as peças, a sacola e os favoritos."
+          confirmLabel="Entrar"
+          dismissLabel="Agora não"
+          onConfirm={() => {
+            setSignIn(false);
+            router.push(loginPath(pathname || "/"));
+          }}
+          onDismiss={() => setSignIn(false)}
+        />
+      ) : null}
     </header>
   );
 }

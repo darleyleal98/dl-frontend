@@ -136,6 +136,8 @@ O Firebase recebe o popup do Google. A loja só segue com a sessão que `POST /a
 
 Login recusado por `401`, `unauthorized` ou `invalid_credentials` vira "E-mail ou senha incorretos." Conta ausente nesse enquadramento usa a mensagem de criar conta. A senha não é gravada em `dl-conta`.
 
+Criar conta valida antes de enviar, com `validateRegistration` em `features/account/validate.ts`: e-mail no formato `nome@dominio.tld` com até 120 caracteres, senha de 6 a 20 caracteres e Confirmar senha igual à senha. Cada erro aparece sob o campo, com `aria-invalid` e `aria-describedby`, e o envio fica bloqueado. `saveAccount` repete a regra com o campo `confirmar` e não chama `/auth/register` quando ela falha.
+
 ### Login com Google
 
 | Campo | Conteúdo |
@@ -219,13 +221,15 @@ sequenceDiagram
 
 | Chave | Conteúdo | Segredo |
 |---|---|---|
-| `dl-tokens` | Só `refresh_token`. Leitura antiga com `access_token` é regravada sem ele; o marcador `firebase` é descartado | Sim. Legível por qualquer script da origem |
+| `dl-tokens` | `refresh_token` e `started_at`. A sessão vence 24 h depois de `started_at`, e o refresh mantém o valor. Leitura antiga com `access_token` ou sem `started_at` é regravada; o marcador `firebase` é descartado | Sim. Legível por qualquer script da origem |
 | `dl-conta` | id, papel, e-mail, nome, provider. Sem senha | Dado pessoal |
 | `dl-cart` | id de produto, id de variante, quantidade | Não |
 | `dl-favorites` | ids de produto | Não |
 | `dl-mensagens` | até 20 mensagens de contato neste navegador | Dado pessoal, só local |
 | `dl-cookies` | escolha do aviso | Não |
 | `dl-theme`, `dl-language`, `dl-layout` | preferência de interface | Não |
+| `dl-catalog` (`sessionStorage`) | Cópia do catálogo da API (peças, variantes, preços, imagens) com o id da conta e a hora. Vale 10 min. Apagada ao sair e ao fechar a aba. Teste: `tests/remote-catalog.test.ts` | Não. Preço e estoque são conferidos de novo na API ao fechar o pedido |
+| `dl-checkout-draft` (`sessionStorage`) | Comprador, CPF, endereço, entrega, forma de pagamento e etapa, cifrados com AES-GCM 256 e IV aleatório. Chave não exportável no IndexedDB `dl-vault`; id da conta como dado autenticado; validade de 24 h. Sem cartão. Apagado ao sair, ao concluir o pedido e ao fechar a aba. Teste: `tests/draft.test.ts` | Dado pessoal. Um script na origem pode usar a chave, mas não exportá-la |
 
 Não há `sessionStorage` para a sessão. Não há cookie de sessão no site. Busca no código não encontrou `console.log`, `console.debug`, `console.info` nem `console.warn`.
 
@@ -234,7 +238,7 @@ Não há `sessionStorage` para a sessão. Não há cookie de sessão no site. Bu
 | Nome | Access token em memória, refresh token em `localStorage` |
 | Objetivo | Manter o login entre visitas sem gravar o access token |
 | Ameaça | Roubo de token por XSS |
-| Como funciona | `writeTokens` guarda o access token numa variável do módulo e grava só `{ refresh_token }` em `dl-tokens`. `apiFetch` coloca `Authorization: Bearer` quando `auth` não é `false` |
+| Como funciona | `writeTokens` guarda o access token numa variável do módulo e grava só `{ refresh_token, started_at }` em `dl-tokens`. Depois de 24 h, a leitura chama `clearSession`. `apiFetch` coloca `Authorization: Bearer` quando `auth` não é `false` |
 | Onde | `shared/api/storage.ts`, `shared/api/client.ts` |
 | Teste | `tests/session.test.ts` e `tests/account.test.ts` conferem que `dl-tokens` não contém o access token nem a senha |
 | Resultado | Teste de unidade passa. Nenhum `console.*` no TypeScript do site |
@@ -471,6 +475,41 @@ flowchart TD
 
 O frete ilustrativo local entra quando `shipping` está vazio. Preço de vitrine e frete ilustrativo não são cobrança.
 
+### Cobrança pela API
+
+Com `NEXT_PUBLIC_PAYMENT_METHODS=pix,credit_card`, a conclusão passa por `features/payments/`. A variável só lista formas; não contém credencial. Nenhum código do site chama o provedor de pagamento.
+
+```mermaid
+sequenceDiagram
+  participant Tela as Checkout
+  participant API
+  participant Status as /checkout/payment
+  Tela->>API: DELETE /cart, POST /cart/items
+  Tela->>API: POST /orders com Idempotency-Key, sem valores
+  API-->>Tela: order e payment
+  Tela->>Tela: parseCreatedOrder, dl-payment só com ids
+  Tela->>Status: order e txn na URL
+  Status->>API: GET /me/orders/{id} e GET /payments/{id}
+  loop até paid, refused, cancelled ou refunded, no máximo 30 min
+    Status->>API: GET /payments/{id}
+  end
+```
+
+| Campo | Conteúdo |
+|---|---|
+| Nome | Cobrança Pix e cartão pela API |
+| Objetivo | Cobrar sem que o navegador decida valor ou aprovação e sem que o cartão passe pelo site |
+| Ameaça | Total editado na tela, cobrança duplicada, aprovação forjada pela URL ou pela volta do checkout, pedido de outro cliente, imagem ou link injetado na resposta |
+| Como funciona | O corpo de `POST /orders` leva comprador com `cpf` só em números, endereço, `shipping_method_id` e `payment_method`, sem valor, status nem parcelas. `Idempotency-Key` se repete enquanto o conteúdo não muda, e `placing` impede segundo envio durante a requisição. A resposta passa por `parseCreatedOrder`. A tela de status exige UUID em `order` e `txn`, exige `payment.order_id` igual ao pedido e mostra `total_cents` da API. Confirmado só com `status: "paid"` lido em `GET /payments/{id}`. 403 e 404 viram "Pedido não encontrado". O QR em base64 só vira `data:image/png` se for base64 puro com até 700 000 caracteres. `pix_qr_url` e `checkout_url` só são usadas em `https`, e o link do cartão abre com `noopener noreferrer`. O cartão é digitado só na página de pagamento. O CPF fica no estado do checkout e não vai para o `localStorage` |
+| Onde | `features/payments/`, `features/checkout/components/CheckoutView.tsx`, `app/checkout/payment/page.tsx` |
+| Teste | `tests/payments.test.ts` e `tests/asaas.test.ts`: corpo sem valores, CPF válido e só em números, mesma chave ao repetir, resposta inválida, pedido de outro usuário, URL forjada, QR fora de `https`, base64 malformado, `checkout_url` sem `https`, códigos de erro sem texto do provedor, `dl-payment` só com ids e varredura de credencial do provedor em `app`, `features`, `shared` e `.env.example` |
+| Resultado | Teste de unidade passa. Fluxo no navegador e contra a API não executado |
+| Status | Implementado no código. Depende de provedor real na API e de catálogo alinhado (ver `docs/api.md`, seção 7.1) |
+
+Com a cobrança ligada, a etapa de pagamento não mostra campos de cartão.
+
+No painel, o estorno aparece só para `superadmin` (`isSuperadminRole`), e a API confere o papel de novo. Cancelar e estornar pedem confirmação. O valor do estorno é convertido em centavos no navegador e limitado pela API ao restante. Tarifa e valor líquido aparecem só no painel, lidos das rotas de admin.
+
 ## 12. Segurança de uploads e arquivos
 
 O envio existe no editor da home.
@@ -539,7 +578,7 @@ O que existe:
 | Suite | Cobre | Resultado em 10 de dezembro de 2026 |
 |---|---|---|
 | `tests/security.test.mjs` | Base `https`, caminho relativo, retorno, link, corpo de pagamento, texto dos cabeçalhos, corte de texto, pasta de mídia, mensagem de rede | 7 passaram, 0 falharam |
-| `tests/*.test.ts` | Catálogo, busca, conta, sessão, checkout, painel, upload, contato, tradução e o fluxo busca → login → pedido → home | 36 passaram, 0 falharam |
+| `tests/*.test.ts` | Catálogo, catálogo da API, busca, conta, sessão, checkout, painel, upload, contato, tradução, cobrança Pix e cartão, painel de pagamentos e o fluxo busca → login → pedido → home | 107 passaram, 0 falharam |
 | `npx tsc --noEmit` | Tipos do site, inclusive os arquivos de teste | Passou |
 
 O que não existe e não foi inventado:
@@ -554,7 +593,7 @@ O que não existe e não foi inventado:
 | API fora do ar e resposta inesperada na tela | Pendente |
 | Arquivo grande, extensão e MIME no componente de upload | `imageFileIssue` tem teste de unidade. O envio real ao painel continua pendente |
 | Cabeçalhos no domínio da Vercel e no espelho estático | Pendente. A string é testada. A resposta de produção não foi coletada nesta escrita |
-| Checkout com provedor | Pendente. Não há provedor |
+| Checkout com provedor | Pendente no navegador. A cobrança Pix pela API tem teste de unidade; a API ainda não tem provedor real |
 
 Limitações desta análise: um leitor não executou o site publicado, não autenticou usuário real e não inspecionou o backend. CORS do navegador contra a API não foi usado como prova.
 

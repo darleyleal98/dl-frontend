@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { isAdminRole } from "@/features/admin/access";
 import { logoutRemote } from "@/features/account/api";
-import { ACCOUNT_UPDATED_EVENT, SESSION_CLEARED_EVENT } from "@/features/account/session";
+import { useRouter } from "next/navigation";
+import { ACCOUNT_UPDATED_EVENT, loginPath, SESSION_CLEARED_EVENT } from "@/features/account/session";
 import { logoutFirebase } from "@/features/account/google";
 import { DlDialog } from "@/features/shell/components/DlDialog";
 import { LanguageToggle } from "@/features/shell/components/LanguageToggle";
@@ -17,6 +18,7 @@ export function PreferencesView() {
   const [ready, setReady] = useState(false);
   const [account, setAccount] = useState<StoredAccount | null>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     function sync() {
@@ -38,6 +40,7 @@ export function PreferencesView() {
     await logoutFirebase();
     clearSession();
     setAccount(null);
+    router.replace(loginPath("/"));
   }
 
   return (
@@ -46,33 +49,25 @@ export function PreferencesView() {
         <h1>{tx("Preferências")}</h1>
       </header>
       <div className="preference-screen">
-        <section>
-          <h2>{tx("Informações da conta")}</h2>
-          {ready && account ? (
+        {ready && account ? (
+          <section>
+            <h2>{tx("Informações da conta")}</h2>
             <dl className="preference-rows">
-              <div>
-                <dt>{tx("Nome")}</dt>
-                <dd>{account.nome || "—"}</dd>
-              </div>
               <div>
                 <dt>{tx("E-mail")}</dt>
                 <dd>{account.email || "—"}</dd>
               </div>
             </dl>
-          ) : ready ? (
-            <p className="fine">{tx("Sem conta neste navegador.")}</p>
-          ) : null}
-          {ready && account && isAdminRole(account.role) ? (
-            <Link className="text-link preference-action" href="/admin">
-              {tx("Administração")}
-            </Link>
-          ) : null}
-          {ready && account ? (
-            <button className="text-btn preference-action" type="button" onClick={() => setSignOutOpen(true)}>
+            {isAdminRole(account.role) ? (
+              <Link className="text-link preference-action" href="/admin">
+                {tx("Administração")}
+              </Link>
+            ) : null}
+            <button className="btn preference-signout" type="button" onClick={() => setSignOutOpen(true)}>
               {tx("Sair do site")}
             </button>
-          ) : null}
-        </section>
+          </section>
+        ) : null}
         <section>
           <h2>{tx("Aparência")}</h2>
           <ThemeToggle />

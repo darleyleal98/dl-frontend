@@ -21,6 +21,23 @@ const memoryStorage = {
   },
 };
 
+const sessionMemory = new Map<string, string>();
+
+export const sessionStore = {
+  getItem(key: string) {
+    return sessionMemory.has(key) ? sessionMemory.get(key)! : null;
+  },
+  setItem(key: string, value: string) {
+    sessionMemory.set(key, String(value));
+  },
+  removeItem(key: string) {
+    sessionMemory.delete(key);
+  },
+  clear() {
+    sessionMemory.clear();
+  },
+};
+
 const documentElement = {
   lang: "pt-BR",
   dataset: {} as Record<string, string>,
@@ -40,6 +57,7 @@ Object.defineProperty(globalThis, "document", {
 Object.defineProperty(globalThis, "window", {
   value: {
     localStorage: memoryStorage,
+    sessionStorage: sessionStore,
     document: globalThis.document,
     dispatchEvent() {
       return true;
@@ -54,3 +72,9 @@ Object.defineProperty(globalThis, "window", {
 export function setOnline(value: boolean) {
   Object.defineProperty(navigator, "onLine", { value, configurable: true });
 }
+
+import { categories as brandCategories, products as brandProducts } from "@/features/catalog/data";
+import { setCatalogState } from "@/features/catalog/queries";
+
+/** Os testes usam o catálogo da marca no lugar do catálogo da API. */
+setCatalogState({ status: "ready", owner: "test", categories: brandCategories, products: brandProducts });

@@ -8,6 +8,7 @@ import { useStore } from "@/features/shell/providers";
 import { useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 import { formatPrice, totals, variantLabel } from "@/shared/format";
+import { LoadingState } from "@/features/shell/components/LoadingState";
 
 export function CartView() {
   const tx = useTx();
@@ -15,7 +16,7 @@ export function CartView() {
   const { cart, ready, setQty, remove } = useStore();
   const values = totals(cart);
 
-  if (!ready) return <p className="loading-state">{tx("Carregando")}</p>;
+  if (!ready) return <LoadingState />;
 
   if (cart.length === 0) {
     return (

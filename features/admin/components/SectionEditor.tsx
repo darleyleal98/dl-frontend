@@ -36,12 +36,16 @@ export function SectionEditor({
   onSave,
   onCancel,
   onError,
+  onDirtyChange,
+  onDraftChange,
 }: {
   section: HomeSection;
   saving: boolean;
   onSave: (next: HomeSection) => void;
   onCancel: (dirty: boolean) => void;
   onError: (message: string) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  onDraftChange?: (draft: HomeSection) => void;
 }) {
   const tx = useTx();
   const [draft, setDraft] = useState(section);
@@ -51,6 +55,14 @@ export function SectionEditor({
   );
   const dirty = JSON.stringify(draft) !== JSON.stringify(section);
   const titleId = useId();
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  useEffect(() => {
+    onDraftChange?.(draft);
+  }, [draft, onDraftChange]);
 
   function setText(key: "title_i18n" | "subtitle_i18n" | "description_i18n", value: string) {
     setDraft((current) => ({

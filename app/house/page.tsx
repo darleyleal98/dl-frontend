@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Tx } from "@/features/shell/i18n";
-import { ProductCard } from "@/features/catalog/components/ProductCard";
-import { getCategories, getProductsByCategory } from "@/features/catalog/queries";
+import { HouseCatalog } from "@/features/catalog/components/CatalogPages";
 
 export const metadata = {
   title: "Casa",
@@ -9,8 +8,6 @@ export const metadata = {
 };
 
 export default function HousePage() {
-  const groups = getCategories().filter((category) => category.line === "casa");
-
   return (
     <div className="wrap page">
       <header className="page-intro">
@@ -21,21 +18,7 @@ export default function HousePage() {
           </Tx>
         </p>
       </header>
-      {groups.map((group) => (
-        <section className="group" key={group.slug}>
-          <header className="group-head">
-            <h2><Tx>{group.nav}</Tx></h2>
-            <Link className="text-link" href={`/category/${group.slug}`}>
-              <Tx>Conheça a seleção.</Tx>
-            </Link>
-          </header>
-          <div className="product-grid">
-            {getProductsByCategory(group.slug).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      ))}
+      <HouseCatalog />
       <p className="editorial">
         <Link className="text-link" href="/category/vestuario">
           <Tx>Explore Vestir.</Tx>

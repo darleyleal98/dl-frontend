@@ -6,11 +6,13 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { searchPath } from "@/features/search/actions";
 import { useTx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
+import { CatalogGate } from "@/features/catalog/components/CatalogGate";
 import { FilterSheet } from "@/features/catalog/components/FilterSheet";
+import { useCatalog } from "@/features/catalog/useCatalog";
 import { IconSort } from "@/features/shell/components/Icons";
 import {
   filterProducts,
-  getCategories,
+  getCatalogCategories,
   getProducts,
   priceOf,
   searchProducts,
@@ -21,6 +23,7 @@ import { formatPrice } from "@/shared/format";
 export function SearchPanel() {
   const tx = useTx();
   const router = useRouter();
+  const catalog = useCatalog();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState("destaque");
   const [selected, setSelected] = useState<Record<string, string[]>>({});
@@ -37,13 +40,14 @@ export function SearchPanel() {
       {
         key: "categoria",
         label: "Categoria",
-        options: getCategories().map((category) => ({
+        options: getCatalogCategories().map((category) => ({
           value: category.slug,
           label: category.nav,
         })),
       },
     ],
-    []
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalog]
   );
 
   const results = useMemo(() => {
@@ -52,7 +56,8 @@ export function SearchPanel() {
       ? base.filter((product) => cats.includes(product.category))
       : base;
     return sortProducts(filterProducts(byCategory, { min, max, attrs: {} }), sort);
-  }, [term, cats, min, max, sort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [term, cats, min, max, sort, catalog]);
 
   const closeSheet = useCallback(() => {
     setOpen(false);
@@ -134,7 +139,9 @@ export function SearchPanel() {
         />
       ) : null}
 
-      {results.length === 0 ? (
+      {catalog.status !== "ready" ? (
+        <CatalogGate>{null}</CatalogGate>
+      ) : results.length === 0 ? (
         <p className="empty">{tx("Nenhuma peça com esses critérios.")}</p>
       ) : (
         <ul className="suggest">

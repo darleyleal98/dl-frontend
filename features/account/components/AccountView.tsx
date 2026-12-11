@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ChangeEvent } from "react";
+import { useActionState, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isAdminRole } from "@/features/admin/access";
@@ -8,6 +8,7 @@ import { saveAccount } from "@/features/account/actions";
 import { logoutRemote } from "@/features/account/api";
 import { entries } from "@/features/account/entries";
 import { googleLoginError } from "@/features/account/errors";
+import { validateRegistration, type RegistrationErrors } from "@/features/account/validate";
 import { ACCOUNT_UPDATED_EVENT, loginPath, readReturnPath, SESSION_CLEARED_EVENT } from "@/features/account/session";
 import { loginWithGoogle, logoutFirebase } from "@/features/account/google";
 import { openCookieNotice, readCookieChoice } from "@/features/shell/cookies";
@@ -16,33 +17,44 @@ import { IconEye, IconGoogle } from "@/features/shell/components/Icons";
 import { clearSession, readAccount, type StoredAccount } from "@/shared/api/storage";
 import { useTx } from "@/features/shell/i18n";
 import { isFirebaseWebConfigured } from "@/shared/firebase/client";
+import { LoadingState } from "@/features/shell/components/LoadingState";
 
 function PasswordField({
   name,
   autoComplete,
   value,
   onChange,
+  label = "Senha",
+  placeholder = "Digite sua senha",
+  error,
 }: {
   name: string;
   autoComplete: string;
   value: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  label?: string;
+  placeholder?: string;
+  error?: string;
 }) {
   const tx = useTx();
   const [visible, setVisible] = useState(false);
+  const errorId = `${name}-error`;
   return (
     <label className="field">
-      <span>{tx("Senha")}</span>
+      <span>{tx(label)}</span>
       <span className="password-field">
         <input
+          id={name}
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
-          placeholder={tx("Digite sua senha")}
+          placeholder={tx(placeholder)}
           value={value}
           onChange={onChange}
           minLength={6}
           maxLength={20}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
         />
         <button
           className="password-toggle"
@@ -54,6 +66,11 @@ function PasswordField({
           <IconEye off={visible} />
         </button>
       </span>
+      {error ? (
+        <small className="form-error" id={errorId}>
+          {tx(error)}
+        </small>
+      ) : null}
     </label>
   );
 }
@@ -71,6 +88,9 @@ export function AccountView() {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmar, setConfirmar] = useState("");
+  const [registerErrors, setRegisterErrors] = useState<RegistrationErrors>({});
+  const [registerTried, setRegisterTried] = useState(false);
   const [resetToken, setResetToken] = useState("");
   const [googlePending, setGooglePending] = useState(false);
   const [dialog, setDialog] = useState<{
@@ -181,17 +201,35 @@ export function AccountView() {
     setSenha("");
     setResetToken("");
     setDialog(null);
-    router.replace("/account");
+    router.replace(loginPath("/"));
   }
 
   function open(next: string) {
     setMode(next);
     setDialog(null);
+    setConfirmar("");
+    setRegisterErrors({});
+    setRegisterTried(false);
     if (next === "criar") {
       setNome("");
       setEmail("");
       setSenha("");
     }
+  }
+
+  function checkRegister(next: { email?: string; senha?: string; confirmar?: string }) {
+    if (!registerTried) return;
+    setRegisterErrors(validateRegistration({ email, senha, confirmar, ...next }));
+  }
+
+  function onRegisterSubmit(event: FormEvent<HTMLFormElement>) {
+    const errors = validateRegistration({ email, senha, confirmar });
+    setRegisterTried(true);
+    setRegisterErrors(errors);
+    const first = (["email", "senha", "confirmar"] as const).find((field) => errors[field]);
+    if (!first) return;
+    event.preventDefault();
+    document.getElementById(first === "email" ? "register-email" : first)?.focus();
   }
 
   async function onGoogle() {
@@ -241,7 +279,7 @@ export function AccountView() {
     />
   ) : null;
 
-  if (!ready) return <p className="loading-state">{tx("Carregando")}</p>;
+  if (!ready) return <LoadingState />;
 
   if (!showLogin) {
     return (
@@ -251,10 +289,6 @@ export function AccountView() {
         </header>
         <div className="account-panel">
           <dl className="account-facts">
-            <div>
-              <dt>{tx("Nome")}</dt>
-              <dd>{account?.nome || "—"}</dd>
-            </div>
             <div>
               <dt>{tx("E-mail")}</dt>
               <dd>{account?.email || "—"}</dd>
@@ -266,7 +300,7 @@ export function AccountView() {
             </Link>
           ) : null}
           {account ? (
-            <button className="btn-ghost" type="button" onClick={() => setSignOutOpen(true)}>
+            <button className="btn" type="button" onClick={() => setSignOutOpen(true)}>
               {tx("Sair do site")}
             </button>
           ) : null}
@@ -340,7 +374,7 @@ export function AccountView() {
     return (
       <div className="login">
         <h1>{tx("Criar conta")}</h1>
-        <form className="login-form" action={action} autoComplete="off">
+        <form className="login-form" action={action} autoComplete="off" noValidate onSubmit={onRegisterSubmit}>
           <input type="hidden" name="intent" value="register" />
           <label className="field">
             <span>{tx("Nome")}</span>
@@ -355,19 +389,46 @@ export function AccountView() {
           <label className="field">
             <span>{tx("E-mail")}</span>
             <input
+              id="register-email"
               name="email"
               type="email"
               autoComplete="off"
               placeholder={tx("Digite o seu e-mail")}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={registerErrors.email ? true : undefined}
+              aria-describedby={registerErrors.email ? "register-email-error" : undefined}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                checkRegister({ email: event.target.value });
+              }}
             />
+            {registerErrors.email ? (
+              <small className="form-error" id="register-email-error">
+                {tx(registerErrors.email)}
+              </small>
+            ) : null}
           </label>
           <PasswordField
             name="senha"
             autoComplete="off"
             value={senha}
-            onChange={(event) => setSenha(event.target.value)}
+            error={registerErrors.senha}
+            onChange={(event) => {
+              setSenha(event.target.value);
+              checkRegister({ senha: event.target.value });
+            }}
+          />
+          <PasswordField
+            name="confirmar"
+            label="Confirmar senha"
+            placeholder="Repita a senha"
+            autoComplete="off"
+            value={confirmar}
+            error={registerErrors.confirmar}
+            onChange={(event) => {
+              setConfirmar(event.target.value);
+              checkRegister({ confirmar: event.target.value });
+            }}
           />
           <button className="btn login-submit" type="submit" disabled={pending}>
             {tx(pending ? "Criando" : "Criar conta")}

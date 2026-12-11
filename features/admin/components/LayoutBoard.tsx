@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -40,6 +40,7 @@ import {
 } from "@/features/admin/home";
 import { DlDialog } from "@/features/shell/components/DlDialog";
 import { useTx } from "@/features/shell/i18n";
+import { LoadingState } from "@/features/shell/components/LoadingState";
 
 type Notice = {
   title: string;
@@ -57,8 +58,81 @@ export function LayoutBoard() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<HomeSection | null>(null);
   const [preview, setPreview] = useState(false);
+  const [draft, setDraft] = useState<HomeSection | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const dirty = useRef(false);
+  const pushed = useRef(false);
+  const skipPop = useRef(false);
+  const previewPushed = useRef(false);
+
+  const markDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
+
+  const closeEditor = useCallback(() => {
+    dirty.current = false;
+    setEditing(null);
+    if (!pushed.current) return;
+    pushed.current = false;
+    skipPop.current = true;
+    window.history.back();
+  }, []);
+
+  const openPreview = useCallback(() => {
+    window.history.pushState(window.history.state, "", window.location.href);
+    previewPushed.current = true;
+    setPreview(true);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    setPreview(false);
+    if (!previewPushed.current) return;
+    previewPushed.current = false;
+    skipPop.current = true;
+    window.history.back();
+  }, []);
+
+  const askLeave = useCallback(() => {
+    setNotice({
+      title: "Alterações sem salvar",
+      message: "Há alterações sem salvar. Deseja sair sem salvar?",
+      confirm: "Sair sem salvar",
+      dismiss: "Continuar editando",
+      onConfirm: closeEditor,
+    });
+  }, [closeEditor]);
+
+  useEffect(() => {
+    if (!editing || pushed.current) return;
+    window.history.pushState(window.history.state, "", window.location.href);
+    pushed.current = true;
+  }, [editing]);
+
+  useEffect(() => {
+    function onPop() {
+      if (skipPop.current) {
+        skipPop.current = false;
+        return;
+      }
+      if (previewPushed.current) {
+        previewPushed.current = false;
+        setPreview(false);
+        return;
+      }
+      if (!pushed.current) return;
+      pushed.current = false;
+      if (!dirty.current) {
+        setEditing(null);
+        return;
+      }
+      window.history.pushState(window.history.state, "", window.location.href);
+      pushed.current = true;
+      askLeave();
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [askLeave]);
 
   const fail = useCallback((message: string) => {
     setNotice({
@@ -89,6 +163,11 @@ export function LayoutBoard() {
   const visible = useMemo(
     () => sections.filter((section) => filter === "all" || section.status === filter),
     [sections, filter],
+  );
+
+  const previewSections = useMemo(
+    () => (editing && draft?.id === editing.id ? sections.map((item) => (item.id === draft.id ? draft : item)) : sections),
+    [sections, editing, draft],
   );
 
   const sensors = useSensors(
@@ -139,7 +218,7 @@ export function LayoutBoard() {
     try {
       await patchHomeSection(next.id, body);
       setSections((list) => list.map((item) => (item.id === next.id ? next : item)));
-      setEditing(null);
+      closeEditor();
     } catch (error) {
       fail(friendlyAdminError(error));
     } finally {
@@ -171,21 +250,12 @@ export function LayoutBoard() {
     }
   }
 
-  function requestClose(dirty: boolean) {
-    if (!dirty) {
-      setEditing(null);
-      return;
-    }
-    setNotice({
-      title: "Alterações sem salvar",
-      message: "Há alterações sem salvar. Deseja sair sem salvar?",
-      confirm: "Sair sem salvar",
-      dismiss: "Continuar editando",
-      onConfirm: () => setEditing(null),
-    });
+  function requestClose(changed: boolean) {
+    if (changed) askLeave();
+    else closeEditor();
   }
 
-  if (!ready) return <p className="loading-state">{tx("Carregando")}</p>;
+  if (!ready) return <LoadingState />;
 
   return (
     <div className="home-admin">
@@ -204,7 +274,7 @@ export function LayoutBoard() {
         <button type="button" className="btn" onClick={() => setAdding((value) => !value)}>
           {tx("Adicionar bloco")}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setPreview(true)} disabled={!sections.length}>
+        <button type="button" className="btn btn-ghost" onClick={openPreview} disabled={!sections.length}>
           {tx("Ver como fica")}
         </button>
       </div>
@@ -247,10 +317,12 @@ export function LayoutBoard() {
           onSave={(next) => void save(next)}
           onCancel={requestClose}
           onError={fail}
+          onDirtyChange={markDirty}
+          onDraftChange={setDraft}
         />
       ) : null}
 
-      {preview ? <HomePreview sections={sections} onClose={() => setPreview(false)} /> : null}
+      {preview ? <HomePreview sections={previewSections} onClose={closePreview} /> : null}
 
       {notice ? (
         <DlDialog

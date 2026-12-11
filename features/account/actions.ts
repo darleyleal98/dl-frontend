@@ -2,6 +2,7 @@
 
 import { forgotPassword, login, register, resetPassword } from "@/features/account/api";
 import { friendlyAccountError, isUnknownLogin, MISSING_ACCOUNT_MESSAGE } from "@/features/account/errors";
+import { validateRegistration } from "@/features/account/validate";
 import { persistAuth, type StoredAccount } from "@/shared/api/storage";
 import { boundText } from "@/shared/security";
 
@@ -45,6 +46,16 @@ export async function saveAccount(_state: unknown, formData: FormData): Promise<
     } catch (error) {
       return { ok: false, error: mapError(error) };
     }
+  }
+
+  if (intent === "register") {
+    const errors = validateRegistration({
+      email: mail,
+      senha,
+      confirmar: String(formData.get("confirmar") || ""),
+    });
+    const first = errors.email || errors.senha || errors.confirmar;
+    if (first) return { ok: false, error: first };
   }
 
   if (!emailRe.test(mail) || !senha) {

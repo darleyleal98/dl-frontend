@@ -4,6 +4,7 @@ import {
   readAccessToken,
   readAccount,
   readRefreshToken,
+  readSessionStart,
 } from "@/shared/api/storage";
 import type { ApiErrorBody, TokenResponse } from "@/shared/api/types";
 import { resolveApiBase, safeApiPath } from "@/shared/security";
@@ -52,6 +53,34 @@ async function parseJson(response: Response): Promise<unknown> {
   }
 }
 
+/** A API pode demorar a acordar. Depois deste prazo a chamada falha e a tela oferece tentar de novo. */
+export const REQUEST_TIMEOUT_MS = 30_000;
+/** Outra aba pode segurar a renovação, até parada em segundo plano. */
+const LOCK_TIMEOUT_MS = REQUEST_TIMEOUT_MS + 5_000;
+
+/** `TypeError`, como a falha de rede do `fetch`: as telas já tratam os dois igual. */
+export class RequestTimeoutError extends TypeError {
+  constructor() {
+    super("A loja não respondeu.");
+    this.name = "RequestTimeoutError";
+  }
+}
+
+/** `fetch` e leitura do corpo com prazo. */
+async function request(url: string, init: RequestInit): Promise<{ response: Response; data: unknown }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    return { response, data: await parseJson(response) };
+  } catch (error) {
+    if (controller.signal.aborted) throw new RequestTimeoutError();
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Estes status dizem que o refresh token não vale mais. Rede, 429 e 5xx não apagam a sessão. */
 const REJECTED_REFRESH = new Set([400, 401, 403, 404, 422]);
 
@@ -60,9 +89,11 @@ let refreshTask: Promise<string | null> | null = null;
 /** Uma renovação por vez: chamadas que recebem 401 juntas esperam a mesma. */
 export function refreshAccessToken(): Promise<string | null> {
   if (!refreshTask) {
-    refreshTask = withRefreshLock(refreshAccessTokenOnce).finally(() => {
-      refreshTask = null;
-    });
+    refreshTask = withRefreshLock(refreshAccessTokenOnce)
+      .catch(() => null)
+      .finally(() => {
+        refreshTask = null;
+      });
   }
   return refreshTask;
 }
@@ -71,15 +102,26 @@ export function refreshAccessToken(): Promise<string | null> {
 async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
   if (!locks?.request) return task();
-  return locks.request("dl-refresh", task) as Promise<T>;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOCK_TIMEOUT_MS);
+  try {
+    return (await locks.request("dl-refresh", { signal: controller.signal }, () => {
+      clearTimeout(timer);
+      return task();
+    })) as T;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function refreshAccessTokenOnce(): Promise<string | null> {
   const refreshToken = readRefreshToken();
   if (!refreshToken) return null;
+  const startedAt = readSessionStart() ?? undefined;
   let response: Response;
+  let data: TokenResponse | null;
   try {
-    response = await fetch(`${apiBase()}/auth/refresh`, {
+    ({ response, data } = (await request(`${apiBase()}/auth/refresh`, {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -87,13 +129,12 @@ async function refreshAccessTokenOnce(): Promise<string | null> {
         "Accept-Language": "pt-BR",
       },
       body: JSON.stringify({ refresh_token: refreshToken }),
-    });
+    })) as { response: Response; data: TokenResponse | null });
   } catch {
     return null;
   }
-  const data = (await parseJson(response)) as TokenResponse | null;
   if (response.ok && data?.access_token && data.refresh_token && data.user) {
-    persistAuth(data, { provider: readAccount()?.provider });
+    persistAuth(data, { provider: readAccount()?.provider }, startedAt);
     return data.access_token;
   }
   if (response.ok || REJECTED_REFRESH.has(response.status)) clearSession();
@@ -130,7 +171,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(apiUrl(path), {
+  const { response, data } = await request(apiUrl(path), {
     method: options.method || (options.body !== undefined ? "POST" : "GET"),
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -143,7 +184,6 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     }
   }
 
-  const data = await parseJson(response);
   if (!response.ok) {
     throw new ApiError(response.status, data as ApiErrorBody | null, "Falha na requisição.");
   }
@@ -159,7 +199,7 @@ export async function apiUpload<T>(path: string, form: FormData, retried = false
   const token = await bearer();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const response = await fetch(apiUrl(path), {
+  const { response, data } = await request(apiUrl(path), {
     method: "POST",
     headers,
     body: form,
@@ -170,7 +210,6 @@ export async function apiUpload<T>(path: string, form: FormData, retried = false
     if (next) return apiUpload<T>(path, form, true);
   }
 
-  const data = await parseJson(response);
   if (!response.ok) {
     throw new ApiError(response.status, data as ApiErrorBody | null, "Falha na requisição.");
   }

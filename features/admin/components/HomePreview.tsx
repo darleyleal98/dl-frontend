@@ -36,7 +36,11 @@ export function HomePreview({ sections, onClose }: { sections: HomeSection[]; on
         </button>
       </div>
       <div className={`home-preview-frame is-${viewport}`}>
-        <HomeBlocks sections={visible} language={language} />
+        {visible.length ? (
+          <HomeBlocks sections={visible} language={language} preview />
+        ) : (
+          <p className="preview-note">{tx("Nenhum bloco para mostrar.")}</p>
+        )}
       </div>
     </div>
   );

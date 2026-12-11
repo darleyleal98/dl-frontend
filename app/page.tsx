@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ProductCard } from "@/features/catalog/components/ProductCard";
+import { FeaturedProducts } from "@/features/catalog/components/CatalogPages";
 import { HeroCarousel } from "@/features/home/components/HeroCarousel";
 import { HomeLetter } from "@/features/home/components/HomeLetter";
 import { PublicHome } from "@/features/home/components/PublicHome";
-import { getCategories, getFeatured } from "@/features/catalog/queries";
+import { getCategories } from "@/features/catalog/queries";
 import { Img, Tx } from "@/features/shell/i18n";
 import { asset } from "@/shared/asset";
 
@@ -27,7 +27,6 @@ const lines = [
 
 export default function HomePage() {
   const categories = getCategories();
-  const featured = getFeatured();
 
   const page = (
     <>
@@ -87,11 +86,7 @@ export default function HomePage() {
       </section>
 
       <section className="section wrap">
-        <div className="product-grid">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <FeaturedProducts />
       </section>
 
       <section className="band">

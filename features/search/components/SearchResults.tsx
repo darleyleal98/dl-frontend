@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { CatalogGate } from "@/features/catalog/components/CatalogGate";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
+import { useCatalog } from "@/features/catalog/useCatalog";
 import { searchProducts } from "@/features/catalog/queries";
 import { searchPath } from "@/features/search/actions";
 import { useTx } from "@/features/shell/i18n";
@@ -10,6 +12,7 @@ export function SearchResults() {
   const tx = useTx();
   const params = useSearchParams();
   const router = useRouter();
+  useCatalog();
   const q = params.get("q") || "";
   const results = q.trim() ? searchProducts(q) : [];
 
@@ -36,12 +39,14 @@ export function SearchResults() {
           {tx("Buscar")}
         </button>
       </form>
-      {q.trim() && results.length === 0 ? <p className="empty">{tx("Nenhuma peça encontrada.")}</p> : null}
-      <div className="product-grid">
-        {results.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <CatalogGate>
+        {q.trim() && results.length === 0 ? <p className="empty">{tx("Nenhuma peça encontrada.")}</p> : null}
+        <div className="product-grid">
+          {results.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </CatalogGate>
     </>
   );
 }

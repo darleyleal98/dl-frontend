@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { CatalogGate } from "@/features/catalog/components/CatalogGate";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
+import { useCatalog } from "@/features/catalog/useCatalog";
+import { useTx } from "@/features/shell/i18n";
 import { getCategory, getProduct } from "@/features/catalog/queries";
 import {
   plainText,
@@ -39,17 +42,27 @@ function safeHref(value: string | undefined) {
   return safeLink(value);
 }
 
-export function HomeBlocks({ sections, language }: { sections: HomeSection[]; language: Language }) {
+export function HomeBlocks({
+  sections,
+  language,
+  preview = false,
+}: {
+  sections: HomeSection[];
+  language: Language;
+  preview?: boolean;
+}) {
   return (
     <>
       {sections.map((section) => (
-        <HomeBlock key={section.id} section={section} language={language} />
+        <HomeBlock key={section.id} section={section} language={language} preview={preview} />
       ))}
     </>
   );
 }
 
-function HomeBlock({ section, language }: { section: HomeSection; language: Language }) {
+function HomeBlock({ section, language, preview }: { section: HomeSection; language: Language; preview: boolean }) {
+  useCatalog();
+  const tx = useTx();
   const title = copy(section.title_i18n, language);
   const subtitle = copy(section.subtitle_i18n, language);
   const description = copy(section.description_i18n, language);
@@ -103,17 +116,21 @@ function HomeBlock({ section, language }: { section: HomeSection; language: Lang
           </header>
         ) : null}
         {description ? <p className="lede">{description}</p> : null}
-        <div className="product-grid">
-          {slugs.map((slug) => {
-            const product = getProduct(slug);
-            if (product) return <ProductCard key={slug} product={product} />;
-            return (
-              <p className="card-name" key={slug}>
-                {plainText(slug)}
-              </p>
-            );
-          })}
-        </div>
+        <CatalogGate>
+          {preview && !slugs.length ? <p className="preview-note">{tx("Nenhuma peça escolhida.")}</p> : null}
+          <div className="product-grid">
+            {slugs.map((slug) => {
+              const product = getProduct(slug);
+              if (product) return <ProductCard key={slug} product={product} />;
+              if (!preview) return null;
+              return (
+                <p className="preview-note" key={slug}>
+                  {tx("{slug} não está à venda no site.", { slug: plainText(slug) })}
+                </p>
+              );
+            })}
+          </div>
+        </CatalogGate>
       </section>
     );
   }

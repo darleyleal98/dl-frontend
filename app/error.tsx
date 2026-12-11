@@ -6,7 +6,7 @@ export default function Error({ reset }: { reset: () => void }) {
   const tx = useTx();
   return (
     <div className="wrap page-intro">
-      <h1>{tx("Algo saiu do lugar.")}</h1>
+      <h1>{tx("Não foi possível abrir esta página.")}</h1>
       <button className="btn" type="button" onClick={() => reset()}>
         {tx("Tentar de novo")}
       </button>

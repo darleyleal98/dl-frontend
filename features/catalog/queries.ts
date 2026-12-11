@@ -1,10 +1,56 @@
 /**
- * Acesso ao catálogo local.
- * As páginas usam só estas funções. Numa integração futura, o corpo
- * de cada uma passa a chamar a API — a assinatura permanece.
+ * Acesso ao catálogo.
+ * As peças e as categorias delas vêm da API, carregadas depois do login por `features/catalog/remote.ts`.
+ * As categorias da marca, em `data.ts`, seguem no menu, no rodapé e nas linhas da home.
  */
-import { categories, products } from "@/features/catalog/data";
+import { categories as brandCategories, products as brandProducts } from "@/features/catalog/data";
 import type { Category, Product, Variant } from "@/features/catalog/types";
+
+export type CatalogStatus = "idle" | "guest" | "loading" | "ready" | "error";
+
+export type CatalogState = {
+  status: CatalogStatus;
+  owner: string;
+  categories: Category[];
+  products: Product[];
+};
+
+const initialState: CatalogState = { status: "idle", owner: "", categories: [], products: [] };
+let state: CatalogState = initialState;
+const listeners = new Set<() => void>();
+
+export function getCatalogState(): CatalogState {
+  return state;
+}
+
+/** Estado do HTML do servidor. A hidratação parte dele mesmo com o catálogo já carregado na aba. */
+export function getInitialCatalogState(): CatalogState {
+  return initialState;
+}
+
+export function setCatalogState(next: Partial<CatalogState>): void {
+  state = { ...state, ...next };
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeCatalog(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Catálogo parado: sem carga em andamento e sem retentativa pendente. */
+export function catalogSettled(status: CatalogStatus): boolean {
+  return status === "guest" || status === "ready" || status === "error";
+}
+
+/** Slugs da marca, para a exportação estática gerar as rotas dinâmicas. */
+export function brandCategorySlugs(): string[] {
+  return brandCategories.map((category) => category.slug);
+}
+
+export function brandProductSlugs(): string[] {
+  return brandProducts.map((product) => product.slug);
+}
 
 export function isOnDemand(variant: Variant | null | undefined) {
   return variant?.stockMode === "sob_demanda";
@@ -16,40 +62,59 @@ export function canBuy(variant: Variant | null | undefined) {
   return (variant.stock ?? 0) > 0;
 }
 
+/** Categorias da marca: menu, rodapé e linhas da home. */
 export function getCategories() {
-  return categories;
+  return brandCategories;
+}
+
+/** Categorias do catálogo da API. */
+export function getCatalogCategories() {
+  return state.categories;
 }
 
 export function getCategory(slug: string): Category | null {
-  return categories.find((category) => category.slug === slug) || null;
+  return (
+    state.categories.find((category) => category.slug === slug) ||
+    brandCategories.find((category) => category.slug === slug) ||
+    null
+  );
 }
 
 export function getProducts() {
-  return products;
+  return state.products;
 }
 
 export function getProduct(slug: string): Product | null {
-  return products.find((product) => product.slug === slug) || null;
+  return state.products.find((product) => product.slug === slug) || null;
 }
 
 export function getProductById(id: string): Product | null {
-  return products.find((product) => product.id === id) || null;
+  return state.products.find((product) => product.id === id) || null;
 }
 
+/**
+ * Peças da categoria. Um slug da marca sem categoria igual na API mostra as peças da linha,
+ * para o menu continuar levando a algum lugar.
+ */
 export function getProductsByCategory(slug: string) {
-  return products.filter((product) => product.category === slug);
+  const own = state.products.filter((product) => product.category === slug);
+  if (own.length || state.categories.some((category) => category.slug === slug)) return own;
+  const brand = brandCategories.find((category) => category.slug === slug);
+  return brand ? state.products.filter((product) => product.line === brand.line) : [];
 }
 
+/** Peças em destaque. Sem destaque marcado, as primeiras do catálogo. */
 export function getFeatured() {
-  return products
+  const featured = state.products
     .filter((product) => product.featuredRank > 0)
     .sort((a, b) => b.featuredRank - a.featuredRank);
+  return featured.length ? featured : state.products.slice(0, 8);
 }
 
 export function getRelated(product: Product | null | undefined): Product[] {
   if (!product) return [];
   return product.related
-    .map((id) => products.find((item) => item.id === id))
+    .map((id) => state.products.find((item) => item.id === id))
     .filter((item): item is Product => Boolean(item));
 }
 
@@ -125,7 +190,7 @@ function normalize(value: string) {
 export function searchProducts(query: string) {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   if (!tokens.length) return [];
-  return products.filter((product) => {
+  return state.products.filter((product) => {
     const category = getCategory(product.category);
     const hay = normalize(
       [

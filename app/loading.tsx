@@ -1,9 +1,5 @@
-import { Tx } from "@/features/shell/i18n";
+import { LoadingState } from "@/features/shell/components/LoadingState";
 
 export default function Loading() {
-  return (
-    <p className="loading-state">
-      <Tx>Carregando</Tx>
-    </p>
-  );
+  return <LoadingState />;
 }

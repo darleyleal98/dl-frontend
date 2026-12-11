@@ -3,15 +3,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { hasSession, loginPath, needsSession, SESSION_CLEARED_EVENT } from "@/features/account/session";
-import { useTx } from "@/features/shell/i18n";
+import { clearDraft } from "@/features/checkout/draft";
 import { restoreSession } from "@/shared/api/client";
+import { LoadingState } from "@/features/shell/components/LoadingState";
 
 function here(): string {
   return `${window.location.pathname}${window.location.search}`;
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
-  const tx = useTx();
   const pathname = usePathname();
   const router = useRouter();
   const gated = needsSession(pathname);
@@ -33,6 +33,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     }
 
     function onCleared() {
+      clearDraft();
       if (!needsSession(pathname)) return;
       setOpen(false);
       router.replace(loginPath(here()));
@@ -46,7 +47,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [pathname, router]);
 
   if (gated && !open) {
-    return <p className="loading-state wrap page">{tx("Carregando")}</p>;
+    return <LoadingState className="wrap page" />;
   }
 
   return children;

@@ -61,6 +61,10 @@ export function ProductDetail({ product, related }: { product: Product; related:
   }
 
   function onAdd() {
+    if (!hasSession()) {
+      router.push(loginPath(`${window.location.pathname}${window.location.search}`));
+      return;
+    }
     const ok = add(product.id, variant.id, qty);
     if (ok) setAdded(true);
   }
